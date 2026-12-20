@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KAOS HUB</title>
+  <meta name="description" content="KAOS HUB — kaoshub.com.br">
+  <link rel="canonical" href="https://kaoshub.com.br/">
+  <meta name="theme-color" content="#050505">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KAOS HUB">
+  <meta property="og:title" content="KAOS HUB">
+  <meta property="og:description" content="kaoshub.com.br">
+  <meta property="og:url" content="https://kaoshub.com.br/">
+  <meta property="og:image" content="https://kaoshub.com.br/assets/og-kaoshub.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KAOS HUB">
+  <meta name="twitter:image" content="https://kaoshub.com.br/assets/og-kaoshub.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/kaos-icon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/kaos-icon-16.png">
+  <link rel="apple-touch-icon" href="/assets/kaos-icon-180.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <link rel="preload" href="/assets/fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/kaos-mark.png" as="image">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <h1 class="sr-only">KAOS HUB</h1>
+
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <noscript><img class="fallback-mark" src="/assets/kaos-mark.png" alt="KAOS"></noscript>
+
+  <div class="crt" aria-hidden="true"></div>
+
+  <div class="hud" aria-hidden="true">
+    <div class="hud__tl">
+      <span>SYS://KAOS.HUB</span>
+      <span class="dim">NODE-00 &middot; v1.0</span>
+    </div>
+    <div class="hud__tr">
+      <span id="clock">--.--.---- --:--:--</span>
+      <span class="dim" id="tz">UTC</span>
+    </div>
+    <div class="hud__br">
+      <span id="coords">X 0000 &middot; Y 0000</span>
+      <span class="dim">kaoshub.com.br</span>
+    </div>
+  </div>
+
+  <div class="hud__bl">
+    <pre id="log" aria-hidden="true"></pre>
+    <p class="nodes"><span class="dim" aria-hidden="true">&gt; nós:</span> <a href="https://wiki.kaoshub.com.br" rel="noopener">wiki</a> <span class="dim" aria-hidden="true">&middot;</span> <a href="https://discord.kaoshub.com.br" rel="noopener">discord</a><span class="caret" aria-hidden="true"></span></p>
+  </div>
+
+  <script src="/main.js" defer></script>
+</body>
+</html>
