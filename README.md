@@ -10,7 +10,7 @@ Portal institucional em página única — https://kaoshub.com.br
 
 ## Deploy
 
-Vercel, projeto `kaos-hub`, branch de produção `main` (deploy automático via GitHub).
+Vercel, projeto `kaos-hub`, branch de produção `main`. Deploy manual: `vercel deploy --prod`. Deploy automático: após conectar o GitHub à conta Vercel, `vercel git connect`.
 Domínio canônico `kaoshub.com.br`; `www.kaoshub.com.br` → 308 para o apex.
 DNS na KingHost: `A @ 216.198.79.1`, `CNAME www → *.vercel-dns-017.com`.
 
