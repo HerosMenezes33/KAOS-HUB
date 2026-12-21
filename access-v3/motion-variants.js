@@ -499,11 +499,11 @@ function buildV06Exploit(gsap, p) {
 
   // 2. Bridge + Surprise Elastic HUB pop!
   intro
-    .to(p.bridge, { scaleY: 1, opacity: 1, duration: 0.22, ease: 'back.out(1.9)' }, '-=0.16')
-    .to(p.hubLetters, { opacity: 1, y: -6, scaleX: 0.92, scaleY: 1.14, rotation: 0, duration: 0.16, stagger: 0.04, ease: 'power3.out' }, '-=0.14')
-    .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, duration: 0.44, stagger: 0.04, ease: 'elastic.out(1.2, 0.42)' }, '-=0.05')
-    .to(p.bar, { scaleX: 1, opacity: 1, duration: 0.28, ease: 'expo.out' }, '-=0.38')
-    .to([p.kicker, p.sub].filter(Boolean), { opacity: 1, x: 0, duration: 0.24, stagger: 0.04, ease: 'power2.out' }, '-=0.34');
+    .to(p.bridge, { scaleY: 1, opacity: 1, duration: 0.22, ease: 'back.out(1.9)' }, 0.14)
+    .to(p.hubLetters, { opacity: 1, y: -6, scaleX: 0.92, scaleY: 1.14, rotation: 0, duration: 0.16, stagger: 0.04, ease: 'power3.out' }, 0.18)
+    .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, duration: 0.42, stagger: 0.04, ease: 'elastic.out(1.2, 0.42)' }, 0.34)
+    .to(p.bar, { scaleX: 1, opacity: 1, duration: 0.28, ease: 'expo.out' }, 0.24)
+    .to([p.kicker, p.sub].filter(Boolean), { opacity: 1, x: 0, duration: 0.26, stagger: 0.04, ease: 'power2.out' }, 0.22);
 
   // 3. ACCESS RESTRICTED seal + Exploit Skull synchronized pulse
   if (p.restricted) {
