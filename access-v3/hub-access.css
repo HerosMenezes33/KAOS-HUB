@@ -647,6 +647,220 @@ body.motion-paused .kaos-backdrop__beam {
   color: var(--kaos-ok);
 }
 
+/* Unauthorized Account Blocked Card */
+.kaos-denied-box {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.kaos-denied-box[hidden] {
+  display: none;
+}
+
+.kaos-denied-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kaos-denied-box__badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kaos-danger);
+}
+
+.kaos-denied-box__email {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--kaos-text);
+  word-break: break-all;
+}
+
+.kaos-denied-box__msg {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--kaos-text-muted);
+}
+
+/* ---------- Authenticated Internal KAOS HUB Workspace ---------- */
+.kaos-workspace {
+  position: relative;
+  width: 100%;
+  max-width: 940px;
+  border-radius: var(--radius-card);
+  background: var(--kaos-surface);
+  border: 1px solid rgba(254, 221, 2, 0.28);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.72),
+    0 0 60px rgba(254, 221, 2, 0.06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: clamp(22px, 3.6vw, 34px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.kaos-workspace[hidden] {
+  display: none;
+}
+
+.kaos-ws-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.kaos-ws-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.kaos-ws-brand img {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+
+.kaos-ws-clearance {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kaos-ok);
+}
+
+.kaos-ws-title {
+  margin: 2px 0 0;
+  font-size: clamp(20px, 3vw, 24px);
+  font-weight: 700;
+  color: var(--kaos-text);
+}
+
+.kaos-ws-operator {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(18, 24, 36, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.kaos-ws-operator__meta {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  gap: 1px;
+}
+
+.kaos-ws-operator__name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--kaos-text);
+}
+
+.kaos-ws-operator__email {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--kaos-text-muted);
+}
+
+.kaos-ws-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 680px) {
+  .kaos-ws-grid {
+    grid-template-columns: 1fr;
+  }
+  .kaos-ws-operator {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .kaos-ws-operator__meta {
+    text-align: left;
+  }
+}
+
+.kaos-ws-card {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(15, 20, 30, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kaos-ws-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.kaos-ws-card__cat {
+  color: var(--kaos-yellow);
+}
+
+.kaos-ws-card__status {
+  color: var(--kaos-ok);
+}
+
+.kaos-ws-card__title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--kaos-text);
+}
+
+.kaos-ws-card__desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--kaos-text-muted);
+}
+
+.kaos-ws-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--kaos-text-dim);
+}
+
 /* Authenticated Operator Card */
 .kaos-session-box {
   width: 100%;

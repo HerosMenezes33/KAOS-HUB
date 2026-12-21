@@ -1,5 +1,22 @@
-// KAOS HUB — Real Google OAuth & Session Proxy via Neon Auth (BetterAuth)
-// Zero secrets exposed to the client; preserves real authentication flow.
+// KAOS HUB — Private Google OAuth & Backend Authorization Engine (Neon Auth)
+// Enforces KAOS_HUB_ALLOWED_EMAILS strictly server-side (fail-closed).
+// Zero secrets exposed to the client; preserves real Neon Auth session cookies.
+
+export function parseAllowedEmails(raw = process.env.KAOS_HUB_ALLOWED_EMAILS || '') {
+  return String(raw)
+    .split(/[\s,;]+/)
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => e.includes('@'));
+}
+
+export function isEmailAllowed(email, rawAllowlist = process.env.KAOS_HUB_ALLOWED_EMAILS || '') {
+  if (!email || typeof email !== 'string') return false;
+  const normalized = email.trim().toLowerCase();
+  const allowed = parseAllowedEmails(rawAllowlist);
+  // Fail-closed: if KAOS_HUB_ALLOWED_EMAILS is unset or empty, block all accounts.
+  if (allowed.length === 0) return false;
+  return allowed.includes(normalized);
+}
 
 function getAuthBaseUrl() {
   const raw = (process.env.NEON_AUTH_BASE_URL || process.env.VITE_NEON_AUTH_URL || '').trim();
@@ -23,24 +40,127 @@ function sendJson(res, status, payload, extraHeaders = {}) {
   res.end(body);
 }
 
-function forwardSetCookies(upstreamRes, res) {
-  const cookies = typeof upstreamRes.headers.getSetCookie === 'function'
+// Rewrites upstream Neon Auth cookies so they bind cleanly to our own domain (kaoshub.com.br / localhost)
+function rewriteSetCookies(upstreamRes, origin) {
+  const rawCookies = typeof upstreamRes.headers.getSetCookie === 'function'
     ? upstreamRes.headers.getSetCookie()
     : [];
-  if (cookies.length > 0) {
-    res.setHeader('Set-Cookie', cookies);
+  const isHttps = origin.startsWith('https://');
+  const isLocalhost = origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1');
+
+  return rawCookies.map((cookie) => {
+    const parts = cookie.split(';').map((p) => p.trim()).filter(Boolean);
+    const [nameValue, ...attrs] = parts;
+    const cleaned = [nameValue];
+    let hasPath = false;
+    let hasSameSite = false;
+    let hasSecure = false;
+
+    for (const attr of attrs) {
+      const lower = attr.toLowerCase();
+      if (lower.startsWith('domain=')) continue; // Bind to current host
+      if (lower.startsWith('path=')) {
+        hasPath = true;
+        cleaned.push('Path=/');
+        continue;
+      }
+      if (lower.startsWith('samesite=')) {
+        hasSameSite = true;
+        cleaned.push('SameSite=Lax');
+        continue;
+      }
+      if (lower === 'secure') {
+        hasSecure = true;
+        if (isHttps || isLocalhost) cleaned.push('Secure');
+        continue;
+      }
+      cleaned.push(attr);
+    }
+
+    if (!hasPath) cleaned.push('Path=/');
+    if (!hasSameSite) cleaned.push('SameSite=Lax');
+    if (!hasSecure && (isHttps || isLocalhost) && nameValue.startsWith('__Secure-')) {
+      cleaned.push('Secure');
+    }
+    return cleaned.join('; ');
+  });
+}
+
+function applyCookies(upstreamRes, res, origin) {
+  const rewritten = rewriteSetCookies(upstreamRes, origin);
+  if (rewritten.length > 0) {
+    res.setHeader('Set-Cookie', rewritten);
   }
+}
+
+async function fetchNeonSession(baseUrl, origin, req, verifier) {
+  const qs = verifier ? `?neon_auth_session_verifier=${encodeURIComponent(verifier)}` : '';
+  const upstream = await fetch(`${baseUrl}/get-session${qs}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+      Origin: origin,
+      ...(req.headers.cookie ? { Cookie: req.headers.cookie } : {}),
+    },
+  });
+  const data = await upstream.json().catch(() => null);
+  return { upstream, data };
+}
+
+function buildInternalHubPayload(user) {
+  return {
+    environment: 'KAOS HUB · PRIVATE CONTROL BASE',
+    version: 'v3.0',
+    clearance: 'AUTHORIZED_OPERATOR',
+    operator: {
+      name: user.name || user.email,
+      email: user.email,
+    },
+    modules: [
+      {
+        id: 'orc',
+        name: 'KAOS ORC',
+        category: 'Aplicativo',
+        status: 'Operacional (Local)',
+        summary: 'Orquestração multi-agente, governança, handoffs e carregamento seletivo de engines.',
+      },
+      {
+        id: 'engines',
+        name: 'KAOS Engines',
+        category: 'Visual · Vídeo · Research · Brand',
+        status: '4/4 Prontas',
+        summary: 'Pipelines especializados de restauração 4K, motion, pesquisa auditada e identidade visual.',
+      },
+      {
+        id: 'atlas',
+        name: 'KAOS Atlas',
+        category: 'Plataforma Pública',
+        status: 'Produção Ativa',
+        summary: 'Wiki e suíte interativa Interlude C6 operando em subdomínio dedicado independente.',
+      },
+      {
+        id: 'obsidian',
+        name: 'Obsidian KAOS',
+        category: 'Memória Institucional',
+        status: 'Cofre Privado Local',
+        summary: 'Arquitetura viva, registros de decisões, auditorias e backups verificados.',
+      },
+    ],
+  };
 }
 
 export async function handleAuthRequest(req, res, pathname) {
   const baseUrl = getAuthBaseUrl();
   const origin = getRequestOrigin(req);
+  const reqUrl = new URL(req.url || pathname, origin);
   const route = pathname.replace(/^\/api\/auth/, '') || '/';
+  const allowlistConfigured = parseAllowedEmails().length > 0;
 
   if (route === '/status' || route === '/health') {
     if (!baseUrl) {
       return sendJson(res, 200, {
         configured: false,
+        allowlistConfigured,
         provider: 'google',
         engine: 'neon-auth',
         status: 'unconfigured',
@@ -50,6 +170,7 @@ export async function handleAuthRequest(req, res, pathname) {
       const r = await fetch(`${baseUrl}/ok`, { headers: { Accept: 'application/json' } });
       return sendJson(res, 200, {
         configured: r.ok,
+        allowlistConfigured,
         provider: 'google',
         engine: 'neon-auth',
         status: r.ok ? 'ready' : 'degraded',
@@ -57,6 +178,7 @@ export async function handleAuthRequest(req, res, pathname) {
     } catch {
       return sendJson(res, 200, {
         configured: false,
+        allowlistConfigured,
         provider: 'google',
         engine: 'neon-auth',
         status: 'unreachable',
@@ -73,45 +195,82 @@ export async function handleAuthRequest(req, res, pathname) {
   }
 
   if (route === '/session' && req.method === 'GET') {
+    const verifier = reqUrl.searchParams.get('neon_auth_session_verifier') || '';
     try {
-      const r = await fetch(`${baseUrl}/get-session`, {
-        method: 'GET',
-        headers: {
-          Accept: 'application/json',
-          Origin: origin,
-          ...(req.headers.cookie ? { Cookie: req.headers.cookie } : {}),
-        },
-      });
-      forwardSetCookies(r, res);
-      const data = await r.json().catch(() => null);
-      if (data && data.user) {
+      const { upstream, data } = await fetchNeonSession(baseUrl, origin, req, verifier);
+      applyCookies(upstream, res, origin);
+
+      if (data && data.user && data.user.email) {
+        const authorized = isEmailAllowed(data.user.email);
+        const safeUser = {
+          id: data.user.id || null,
+          name: data.user.name || data.user.email,
+          email: data.user.email,
+          image: data.user.image || null,
+        };
+
+        if (!authorized) {
+          return sendJson(res, 200, {
+            authenticated: true,
+            authorized: false,
+            code: 'ACCESS_DENIED',
+            message: allowlistConfigured
+              ? 'Conta Google não autorizada. Acesso restrito a operadores permitidos.'
+              : 'Acesso bloqueado: lista KAOS_HUB_ALLOWED_EMAILS ainda não configurada no servidor.',
+            user: safeUser,
+          });
+        }
+
         return sendJson(res, 200, {
           authenticated: true,
-          user: {
-            id: data.user.id || null,
-            name: data.user.name || data.user.email || 'Operador KAOS',
-            email: data.user.email || null,
-            image: data.user.image || null,
-          },
-          session: {
-            expiresAt: data.session?.expiresAt || null,
-          },
+          authorized: true,
+          user: safeUser,
+          session: { expiresAt: data.session?.expiresAt || null },
+          hub: buildInternalHubPayload(safeUser),
         });
       }
-      return sendJson(res, 200, { authenticated: false, user: null });
+
+      return sendJson(res, 200, { authenticated: false, authorized: false, user: null });
     } catch {
       return sendJson(res, 502, {
         authenticated: false,
+        authorized: false,
         error: 'Não foi possível validar a sessão no momento.',
       });
     }
   }
 
-  if (route === '/google' && (req.method === 'POST' || req.method === 'GET')) {
-    const reqUrl = new URL(req.url || '/api/auth/google', origin);
-    const returnTo = reqUrl.searchParams.get('callbackURL') || '/';
-    const safeCallback = returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/';
+  // Strictly protected backend endpoint for the internal Hub workspace
+  if (route === '/hub' && req.method === 'GET') {
+    try {
+      const { upstream, data } = await fetchNeonSession(baseUrl, origin, req, '');
+      applyCookies(upstream, res, origin);
+      if (!data || !data.user || !data.user.email) {
+        return sendJson(res, 401, {
+          ok: false,
+          code: 'UNAUTHENTICATED',
+          message: 'Autenticação Google obrigatória.',
+        });
+      }
+      if (!isEmailAllowed(data.user.email)) {
+        return sendJson(res, 403, {
+          ok: false,
+          code: 'ACCESS_DENIED',
+          message: 'Conta não autorizada para acessar o painel interno do KAOS HUB.',
+        });
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        authorized: true,
+        hub: buildInternalHubPayload(data.user),
+      });
+    } catch {
+      return sendJson(res, 502, { ok: false, code: 'UPSTREAM_ERROR', message: 'Falha ao verificar autorização.' });
+    }
+  }
 
+  if (route === '/google' && (req.method === 'POST' || req.method === 'GET')) {
+    const callbackURL = `${origin}/`;
     try {
       const r = await fetch(`${baseUrl}/sign-in/social`, {
         method: 'POST',
@@ -123,10 +282,10 @@ export async function handleAuthRequest(req, res, pathname) {
         },
         body: JSON.stringify({
           provider: 'google',
-          callbackURL: safeCallback,
+          callbackURL,
         }),
       });
-      forwardSetCookies(r, res);
+      applyCookies(r, res, origin);
       const data = await r.json().catch(() => ({}));
       if (r.ok && data && data.url) {
         if (req.method === 'GET') {
@@ -164,8 +323,17 @@ export async function handleAuthRequest(req, res, pathname) {
         },
         body: '{}',
       });
-      forwardSetCookies(r, res);
-      return sendJson(res, 200, { ok: r.ok });
+      const cleared = rewriteSetCookies(r, origin);
+      const isHttps = origin.startsWith('https://') || origin.startsWith('http://localhost');
+      const sec = isHttps ? '; Secure' : '';
+      const expireList = [
+        ...cleared,
+        `__Secure-neon-auth.session_token=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${sec}`,
+        `__Secure-neon-auth.session_challenge=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${sec}`,
+        `__Secure-neon-auth.session_challange=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${sec}`,
+      ];
+      res.setHeader('Set-Cookie', expireList);
+      return sendJson(res, 200, { ok: true });
     } catch {
       return sendJson(res, 502, { ok: false, message: 'Erro ao encerrar sessão.' });
     }

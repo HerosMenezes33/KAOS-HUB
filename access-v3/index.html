@@ -3,15 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>KAOS HUB — Portal de Acesso</title>
-  <meta name="description" content="KAOS HUB — Portal de acesso autenticado ao ecossistema tecnológico KAOS.">
+  <title>KAOS HUB</title>
+  <meta name="description" content="KAOS HUB — Ambiente privado do ecossistema KAOS.">
+  <link rel="canonical" href="https://kaoshub.com.br/">
   <meta name="theme-color" content="#050608">
   <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KAOS HUB">
+  <meta property="og:title" content="KAOS HUB">
+  <meta property="og:description" content="KAOS HUB — Independent Technology Lab">
+  <meta property="og:url" content="https://kaoshub.com.br/">
+  <meta property="og:image" content="https://kaoshub.com.br/assets/og-kaoshub.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KAOS HUB">
+  <meta name="twitter:image" content="https://kaoshub.com.br/assets/og-kaoshub.png">
 
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/kaos-icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/kaos-icon-16.png">
   <link rel="apple-touch-icon" href="/assets/kaos-icon-180.png">
+  <link rel="manifest" href="/site.webmanifest">
 
   <link rel="preload" href="/assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/ibm-plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -48,11 +64,12 @@
   </header>
 
   <main class="kaos-main">
-    <section class="kaos-gate" aria-labelledby="kaos-gate-title">
+    <!-- Unauthenticated / Blocked Access Gate -->
+    <section class="kaos-gate" id="kaos-gate-card" aria-labelledby="kaos-gate-title">
       <h1 class="sr-only" id="kaos-gate-title">KAOS HUB</h1>
       <div class="kaos-gate__accent" aria-hidden="true"></div>
 
-      <!-- Permanent KA/OS + HUB Animated Brand Lockup -->
+      <!-- Permanent KA/OS + HUB Animated Brand Lockup (V06 Exploit) -->
       <div class="kaos-brand-stage">
         <div class="kaos-brand-lockup">
           <div class="kaos-emblem-wrap">
@@ -81,22 +98,17 @@
         </div>
       </div>
 
-      <!-- Reformulated ACCESS RESTRICTED badge with Exploit Skull -->
+      <!-- ACCESS RESTRICTED badge with Exploit Skull -->
       <div class="kaos-restricted" role="status" aria-label="Access Restricted — Exploit Guard">
         <span class="kaos-exploit-skull" id="kaos-exploit-skull" aria-hidden="true">
-          <!-- Custom Crisp Vector Exploit Skull (replaces legacy circular indicator) -->
           <svg viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M16 2.5C9.4 2.5 4.5 7.2 4.5 13.7C4.5 17.5 6.4 20.6 9.2 22.4V26.4C9.2 27.5 10.1 28.4 11.2 28.4H20.8C21.9 28.4 22.8 27.5 22.8 26.4V22.4C25.6 20.6 27.5 17.5 27.5 13.7C27.5 7.2 22.6 2.5 16 2.5Z" fill="#FEDD02"/>
-            <!-- Cyber Exploit angular eye sockets -->
             <path d="M9.1 13.2L14.2 14.5L13.1 18.2H9.6L9.1 13.2Z" fill="#070B12"/>
             <path d="M22.9 13.2L17.8 14.5L18.9 18.2H22.4L22.9 13.2Z" fill="#070B12"/>
-            <!-- Tactical nasal cavity -->
             <path d="M16 17.6L14.4 20.8H17.6L16 17.6Z" fill="#070B12"/>
-            <!-- Precision jaw teeth slits -->
             <rect x="12.1" y="23.6" width="1.7" height="4.8" fill="#070B12"/>
             <rect x="15.15" y="23.6" width="1.7" height="4.8" fill="#070B12"/>
             <rect x="18.2" y="23.6" width="1.7" height="4.8" fill="#070B12"/>
-            <!-- Subtle forehead exploit circuit notch -->
             <path d="M13 6.2H19L17.8 8H14.2L13 6.2Z" fill="#070B12" fill-opacity="0.78"/>
           </svg>
         </span>
@@ -107,15 +119,15 @@
         </span>
       </div>
 
-      <!-- Real Google Authentication Panel -->
+      <!-- Real Google-Only Authentication Panel -->
       <div class="kaos-auth-panel">
-        <div class="kaos-session-box" id="kaos-session-box" hidden>
-          <div class="kaos-session-box__info">
-            <span class="kaos-session-box__label">Credencial Verificada</span>
-            <span class="kaos-session-box__name" id="kaos-session-name">Operador KAOS</span>
-            <span class="kaos-session-box__email" id="kaos-session-email">—</span>
+        <div class="kaos-denied-box" id="kaos-denied-box" hidden role="alert">
+          <div class="kaos-denied-box__head">
+            <span class="kaos-denied-box__badge">ACCESS DENIED · EXPLOIT GUARD</span>
+            <button type="button" class="kaos-signout-btn" id="kaos-denied-signout">Trocar conta</button>
           </div>
-          <button type="button" class="kaos-signout-btn" id="kaos-signout-btn">Sair</button>
+          <span class="kaos-denied-box__email" id="kaos-denied-email">—</span>
+          <p class="kaos-denied-box__msg" id="kaos-denied-msg">Conta Google não autorizada.</p>
         </div>
 
         <button type="button" class="kaos-google-btn" id="kaos-google-auth">
@@ -132,18 +144,40 @@
         </button>
 
         <div class="kaos-auth-meta">
-          <span class="kaos-auth-meta__badge" id="kaos-auth-provider-state">Google OAuth 2.0 · Verificando provedor...</span>
+          <span class="kaos-auth-meta__badge" id="kaos-auth-provider-state">Google OAuth 2.0 · Acesso Privado</span>
         </div>
 
         <p class="kaos-auth-status" id="kaos-auth-status" role="status" aria-live="polite"></p>
       </div>
+    </section>
 
-      <!-- Footer inside Gate -->
-      <div class="kaos-gate__footer">
-        <nav class="kaos-nodes" aria-label="Nós públicos do ecossistema KAOS">
-          <a href="https://wiki.kaoshub.com.br" target="_blank" rel="noopener noreferrer">KAOS Wiki</a>
-          <a href="https://discord.kaoshub.com.br" target="_blank" rel="noopener noreferrer">Discord</a>
-        </nav>
+    <!-- Authenticated Internal KAOS HUB Control Panel (stays inside kaoshub.com.br) -->
+    <section class="kaos-workspace" id="kaos-workspace" hidden aria-labelledby="kaos-ws-heading">
+      <div class="kaos-gate__accent" aria-hidden="true"></div>
+
+      <div class="kaos-ws-header">
+        <div class="kaos-ws-brand">
+          <img src="/assets/kaos-mark.png" alt="KAOS HUB" width="44" height="44">
+          <div>
+            <span class="kaos-ws-clearance">CLEARANCE GRANTED · PAINEL INTERNO KAOS HUB</span>
+            <h2 class="kaos-ws-title" id="kaos-ws-heading">Central Privada do Ecossistema</h2>
+          </div>
+        </div>
+
+        <div class="kaos-ws-operator">
+          <div class="kaos-ws-operator__meta">
+            <span class="kaos-ws-operator__name" id="kaos-ws-name">Operador KAOS</span>
+            <span class="kaos-ws-operator__email" id="kaos-ws-email">—</span>
+          </div>
+          <button type="button" class="kaos-signout-btn" id="kaos-ws-signout">Sair</button>
+        </div>
+      </div>
+
+      <div class="kaos-ws-grid" id="kaos-ws-modules"></div>
+
+      <div class="kaos-ws-foot">
+        <span>AUTH // GOOGLE OAUTH 2.0 · ALLOWLIST VERIFICADA NO BACKEND</span>
+        <span>KAOS HUB · BASE DE GERENCIAMENTO V3.0</span>
       </div>
     </section>
   </main>
@@ -161,7 +195,6 @@
     const params = new URLSearchParams(window.location.search);
     const initialVariant = (params.get('v') || 'v06').toLowerCase();
 
-    // Live clock
     const clockEl = document.getElementById('kaos-clock');
     const pad2 = (n) => String(n).padStart(2, '0');
     function tickClock() {
@@ -172,24 +205,17 @@
     tickClock();
     setInterval(tickClock, 1000);
 
-    // Mount motion + real auth
     const motion = await mountKaosMotion({ initialVariant });
     initHubAuth();
 
-    // Allow parent gallery frame to switch variants cleanly via postMessage
     window.addEventListener('message', (event) => {
       if (event.origin !== window.location.origin) return;
       const msg = event.data;
       if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'kaos:set-variant' && msg.variant) {
-        motion.setVariant(msg.variant);
-      } else if (msg.type === 'kaos:replay') {
-        motion.replay();
-      } else if (msg.type === 'kaos:pause') {
-        motion.pause();
-      } else if (msg.type === 'kaos:play') {
-        motion.play();
-      }
+      if (msg.type === 'kaos:set-variant' && msg.variant) motion.setVariant(msg.variant);
+      else if (msg.type === 'kaos:replay') motion.replay();
+      else if (msg.type === 'kaos:pause') motion.pause();
+      else if (msg.type === 'kaos:play') motion.play();
     });
   </script>
 </body>

@@ -1,23 +1,30 @@
+<p align="center">
+  <a href="https://kaoshub.com.br" target="_blank" rel="noopener noreferrer">
+    <img src="https://raw.githubusercontent.com/HerosMenezes33/HerosMenezes33/main/assets/banners/banner-kaos-hub-official.jpg" alt="KAOS HUB — Independent Technology Lab" width="100%" />
+  </a>
+</p>
+
 # KAOS HUB
 
-Portal institucional em página única — https://kaoshub.com.br
+Portal privado e base de acesso do ecossistema KAOS — **https://kaoshub.com.br**
 
-- Estática: `index.html`, `styles.css`, `main.js` (HTML5 Canvas, zero dependências, sem build).
-- Estética Retro Tech 2D: grade de pontos, scanlines CRT, tipografia monoespaçada VT323 (OFL, auto-hospedada).
-- Símbolo KAOS original no centro, envolvido por 3 órbitas pontilhadas com satélites, disco de partículas em pixel e poeira ambiente.
-- Interação: o ponteiro inclina as órbitas, desloca o símbolo (parallax) e repele partículas, que viram glifos perto do cursor.
-- `prefers-reduced-motion`: quadro estático. Aba em segundo plano: loop suspenso (`visibilitychange`).
+- **Motion Branding (V06 — Exploit):** logotipo oficial `KA/OS.` vetorizado em 13 peças originais (`brand/kaos-logo-parts.svg`) com animação contínua automática em GSAP associada ao wordmark `HUB`.
+- **Interface Access V3:** selo `ACCESS RESTRICTED | EXPLOIT GUARD` com caveira Exploit vetorial, botão oficial Google OAuth 2.0, controle acessível de pausa/reprodução (WCAG 2.2.2) e fallback estático para `prefers-reduced-motion`.
+- **Autenticação & Autorização Privada (Google-only):** proxy same-origin `api/auth.mjs` integrado ao Neon Auth com validação rigorosa no backend pela variável `KAOS_HUB_ALLOWED_EMAILS` (fail-closed). Contas fora da lista são bloqueadas; operadores autorizados permanecem no painel interno do KAOS HUB sem redirecionamentos externos.
+- **Pacote Standalone do Logo:** disponível em `brand/kaos-logo-exploit-standalone/` (HTML offline autocontido, SVG, PNG 1024px e GIFs 30 FPS).
+
+## Variáveis de Ambiente (Vercel)
+
+- `NEON_AUTH_BASE_URL` — endpoint Neon Auth do projeto.
+- `KAOS_HUB_ALLOWED_EMAILS` — lista de e-mails Google autorizados (separados por vírgula). Se vazia ou ausente, o acesso permanece bloqueado (fail-closed).
 
 ## Deploy
 
-Vercel, projeto `kaos-hub`, branch de produção `main`. Deploy manual: `vercel deploy --prod`. Deploy automático: após conectar o GitHub à conta Vercel, `vercel git connect`.
-Domínio canônico `kaoshub.com.br`; `www.kaoshub.com.br` → 308 para o apex.
-DNS na KingHost: `A @ 216.198.79.1`, `CNAME www → *.vercel-dns-017.com`.
-
-Independente de `wiki.kaoshub.com.br` (projeto `kaos-wiki-c6`) e `discord.kaoshub.com.br` (projeto `kaoshub-redirects`).
+Vercel, projeto `kaos-hub`, branch de produção `main`. Domínio canônico `https://kaoshub.com.br`.
+Independente de `wiki.kaoshub.com.br` (`kaos-wiki-c6`) e `discord.kaoshub.com.br` (`kaoshub-redirects`).
 
 ## Local
 
-```
-npx serve .
+```powershell
+node tools/dev-server.mjs
 ```
