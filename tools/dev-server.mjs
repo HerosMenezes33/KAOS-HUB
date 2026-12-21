@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { publicEntries } from './build-public.mjs';
 import { handleAuthRequest } from '../api/auth.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -48,7 +49,10 @@ function safeResolve(urlPath) {
   if (clean === '/') clean = '/index.html';
   else if (clean === '/access-v3' || clean === '/access-v3/') clean = '/access-v3/index.html';
   const full = path.resolve(ROOT, '.' + clean);
-  if (!full.startsWith(ROOT)) return null;
+  const relative = path.relative(ROOT, full);
+  const segments = relative.split(path.sep);
+  if (!publicEntries.includes(segments[0]) || segments.some((segment) => segment.startsWith('.'))) return null;
+  if (fs.existsSync(full) && path.relative(ROOT, fs.realpathSync(full)) !== relative) return null;
   return full;
 }
 

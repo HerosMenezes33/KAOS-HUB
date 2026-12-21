@@ -1,6 +1,6 @@
-// KAOS HUB — Motion Branding Engine V3 (6 Expressive Continuous Variants)
+// KAOS HUB — Motion Branding Engine V3.2 (V06 Exploit Choreography + Button Motion)
 // Preserves 100% of the original vectorized KA/OS geometry (13 named SVG parts).
-// Uses vendored GSAP (/vendor/gsap.min.js) with exact per-part svgOrigin pivots.
+// Uses vendored GSAP (/vendor/gsap.min.js) with GPU-composited transform/opacity only.
 
 export const VARIANTS = {
   v01: {
@@ -48,8 +48,8 @@ export const VARIANTS = {
     code: 'V06',
     name: 'Exploit',
     tag: 'V06 · EXPLOIT',
-    inspiration: 'Breach retro-tech — fatiamento de precisão, burst de pacotes & caveira Exploit',
-    summary: 'Trava horizontal de sinal sem flash agressivo, rajada sequencial dos 6 cortes diagonais, aquisição criptográfica de KA/OS + HUB e pulso na caveira.',
+    inspiration: 'Breach retro-tech + surprise elastic HUB — coreografia integrada com caveira e botões',
+    summary: 'Entrada elástica surpresa no HUB sem desaparecimento prolongado, rajada nos 6 cortes, pulso na caveira Exploit e reflexos coordenados nos botões.',
   },
 };
 
@@ -104,6 +104,15 @@ function getParts(root) {
   const bar = document.querySelector('.kaos-wordmark__bar');
   const sub = document.querySelector('.kaos-wordmark__sub');
   const skull = document.getElementById('kaos-exploit-skull');
+  const restricted = document.getElementById('kaos-restricted-seal');
+  const signalBars = Array.from(document.querySelectorAll('.kaos-signal-bar'));
+  const railPulse = document.getElementById('kaos-gate-rail-pulse');
+  const googleBtn = document.getElementById('kaos-google-auth');
+  const requestBtn = document.getElementById('kaos-request-access-btn');
+  const googleSheen = googleBtn?.querySelector('.kaos-btn-sheen') || null;
+  const requestSheen = requestBtn?.querySelector('.kaos-btn-sheen') || null;
+  const googleArrow = googleBtn?.querySelector('.kaos-google-btn__arrow') || null;
+  const requestIcon = requestBtn?.querySelector('.kaos-request-btn__icon') || null;
 
   return {
     ringTop,
@@ -127,11 +136,20 @@ function getParts(root) {
     bar,
     sub,
     skull,
+    restricted,
+    signalBars,
+    railPulse,
+    googleBtn,
+    requestBtn,
+    googleSheen,
+    requestSheen,
+    googleArrow,
+    requestIcon,
   };
 }
 
 function resetAll(gsap, p) {
-  gsap.killTweensOf([
+  const targets = [
     ...p.allSvg,
     p.aura,
     p.ripple1,
@@ -142,7 +160,18 @@ function resetAll(gsap, p) {
     p.bar,
     p.sub,
     p.skull,
-  ]);
+    p.restricted,
+    ...p.signalBars,
+    p.railPulse,
+    p.googleBtn,
+    p.requestBtn,
+    p.googleSheen,
+    p.requestSheen,
+    p.googleArrow,
+    p.requestIcon,
+  ].filter(Boolean);
+
+  gsap.killTweensOf(targets);
   gsap.set(p.allSvg, {
     clearProps: 'all',
     opacity: 1,
@@ -155,25 +184,29 @@ function resetAll(gsap, p) {
     skewX: 0,
     skewY: 0,
   });
-  gsap.set([p.hubLetters, p.bridge, p.kicker, p.bar, p.sub, p.skull], {
-    clearProps: 'all',
-    opacity: 1,
-    x: 0,
-    y: 0,
-    scale: 1,
-    scaleX: 1,
-    scaleY: 1,
-    rotation: 0,
-    skewX: 0,
-  });
-  gsap.set(p.aura, { opacity: 0.72, scale: 1 });
-  gsap.set([p.ripple1, p.ripple2], { opacity: 0, scale: 0.72 });
+  gsap.set(
+    [p.hubLetters, p.bridge, p.kicker, p.bar, p.sub, p.skull, p.restricted, p.googleBtn, p.requestBtn, p.googleArrow, p.requestIcon].filter(Boolean),
+    {
+      clearProps: 'all',
+      opacity: 1,
+      x: 0,
+      y: 0,
+      scale: 1,
+      scaleX: 1,
+      scaleY: 1,
+      rotation: 0,
+      skewX: 0,
+    },
+  );
+  if (p.aura) gsap.set(p.aura, { opacity: 0.72, scale: 1 });
+  gsap.set([p.ripple1, p.ripple2].filter(Boolean), { opacity: 0, scale: 0.72 });
+  if (p.railPulse) gsap.set(p.railPulse, { x: -180, opacity: 0 });
+  gsap.set([p.googleSheen, p.requestSheen].filter(Boolean), { xPercent: -130, opacity: 0 });
 }
 
 function buildV01Surprise(gsap, p) {
   const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.25 });
 
-  // Prepare surprise staging
   tl.set(p.ringTop, { svgOrigin: ORIGINS.center, opacity: 0, scale: 0.35, rotation: -125 });
   tl.set(p.ringBottom, { svgOrigin: ORIGINS.center, opacity: 0, scale: 0.35, rotation: 125 });
   tl.set(p.K, { svgOrigin: ORIGINS.K, opacity: 0, y: -210, x: -120, scale: 0.4, rotation: -24 });
@@ -188,56 +221,35 @@ function buildV01Surprise(gsap, p) {
   tl.set(p.bar, { scaleX: 0, opacity: 0 });
   tl.set([p.kicker, p.sub], { opacity: 0, x: -10 });
 
-  // 1. Cheeky dot pops in first, peeks center and triggers shutter rings
   tl.to(p.dot, { opacity: 1, x: -295, y: -230, scale: 1.55, duration: 0.34, ease: 'back.out(2.8)' })
     .to(p.dot, { scale: 0.9, duration: 0.14, ease: 'power2.in' })
     .to(p.dot, { x: 0, y: 0, scale: 1.25, duration: 0.48, ease: 'elastic.out(1.2, 0.45)' })
-    .to([p.ringTop, p.ringBottom], {
-      opacity: 1,
-      scale: 1,
-      rotation: 0,
-      duration: 0.72,
-      stagger: 0.08,
-      ease: 'elastic.out(1.05, 0.52)',
-    }, '-=0.38')
+    .to([p.ringTop, p.ringBottom], { opacity: 1, scale: 1, rotation: 0, duration: 0.72, stagger: 0.08, ease: 'elastic.out(1.05, 0.52)' }, '-=0.38')
     .to(p.ripple1, { opacity: 0.65, scale: 1.18, duration: 0.45, ease: 'power2.out' }, '-=0.55')
     .to(p.ripple1, { opacity: 0, scale: 1.38, duration: 0.42, ease: 'power2.out' }, '-=0.15');
 
-  // 2. Surprise letters pop in from playful unexpected vectors
   tl.to(p.K, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.52, ease: 'back.out(2.1)' }, '-=0.52')
     .to(p.A, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.52, ease: 'back.out(2.1)' }, '-=0.40')
     .to(p.O, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.52, ease: 'back.out(2.1)' }, '-=0.40')
     .to(p.S, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.52, ease: 'back.out(2.1)' }, '-=0.40');
 
-  // 3. Diagonal slashes shoot out like surprise speed lines
   tl.to(p.slashTop, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.36, stagger: 0.055, ease: 'back.out(2.4)' }, '-=0.34')
     .to(p.slashBottom, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.36, stagger: 0.055, ease: 'back.out(2.4)' }, '-=0.32');
 
-  // 4. Surprise fake-out: dot zips right to kick HUB into view, then snaps home!
   tl.to(p.dot, { x: 220, y: -115, scale: 1.35, duration: 0.22, ease: 'power3.out' }, '-=0.06')
     .to(p.bridge, { scaleY: 1, opacity: 1, duration: 0.28, ease: 'back.out(2)' }, '-=0.12')
-    .to(p.hubLetters, {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      rotation: 0,
-      duration: 0.55,
-      stagger: 0.075,
-      ease: 'elastic.out(1.15, 0.48)',
-    }, '-=0.16')
+    .to(p.hubLetters, { opacity: 1, y: 0, scale: 1, rotation: 0, duration: 0.55, stagger: 0.075, ease: 'elastic.out(1.15, 0.48)' }, '-=0.16')
     .to(p.dot, { x: 0, y: 0, scale: 1, duration: 0.58, ease: 'elastic.out(1.25, 0.42)' }, '-=0.42')
     .to(p.bar, { scaleX: 1, opacity: 1, duration: 0.36, ease: 'expo.out' }, '-=0.36')
     .to([p.kicker, p.sub], { opacity: 1, x: 0, duration: 0.34, stagger: 0.06, ease: 'power2.out' }, '-=0.30')
     .to(p.aura, { scale: 1.16, opacity: 0.96, duration: 0.4, ease: 'power2.out' }, '-=0.35')
     .to(p.aura, { scale: 1, opacity: 0.72, duration: 0.8, ease: 'sine.inOut' });
 
-  // 5. Heroic readable lockup hold (2.0s) with gentle micro-pop peek on dot
   tl.to({}, { duration: 1.45 })
     .to(p.dot, { y: -42, scale: 1.22, duration: 0.16, ease: 'power2.out' })
     .to(p.dot, { y: 0, scale: 1, duration: 0.42, ease: 'bounce.out' })
     .to({}, { duration: 0.55 });
 
-  // 6. Clean playful exit to loop smoothly
   tl.to(p.hubLetters, { opacity: 0, y: -16, scale: 0.85, duration: 0.28, stagger: 0.04, ease: 'power2.in' })
     .to([p.bridge, p.bar, p.kicker, p.sub], { opacity: 0, duration: 0.22, ease: 'power2.in' }, '-=0.22')
     .to(p.allSvg, { opacity: 0, scale: 0.75, svgOrigin: ORIGINS.center, duration: 0.32, stagger: 0.015, ease: 'back.in(1.4)' }, '-=0.18');
@@ -248,7 +260,6 @@ function buildV01Surprise(gsap, p) {
 function buildV02Magnetic(gsap, p) {
   const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.2 });
 
-  // Dispersed magnetic constellation
   tl.set(p.ringTop, { svgOrigin: ORIGINS.center, x: -135, y: -120, rotation: -38, scale: 0.88, opacity: 0.35 });
   tl.set(p.ringBottom, { svgOrigin: ORIGINS.center, x: 135, y: 120, rotation: 38, scale: 0.88, opacity: 0.35 });
   tl.set(p.K, { svgOrigin: ORIGINS.K, x: -240, y: -165, rotation: -18, opacity: 0.25 });
@@ -259,74 +270,31 @@ function buildV02Magnetic(gsap, p) {
   tl.set(p.slashBottom, { svgOrigin: ORIGINS['slash-b2'], x: -250, y: 195, rotation: -24, opacity: 0.15 });
   tl.set(p.dot, { svgOrigin: ORIGINS.dot, x: 260, y: 140, scale: 0.5, opacity: 0.25 });
   tl.set(p.bridge, { scaleY: 0.15, opacity: 0.15, transformOrigin: 'center center' });
-  tl.set(p.hubLetters, { x: 46, opacity: 0.18, letterSpacing: '0.2em' });
+  tl.set(p.hubLetters, { x: 46, opacity: 0.18 });
   tl.set(p.bar, { scaleX: 0, opacity: 0 });
   tl.set([p.kicker, p.sub], { opacity: 0.25, x: 18 });
 
-  // 1. Magnetic suspension hover & charge-up tension
   tl.to(p.aura, { scale: 1.28, opacity: 0.92, duration: 0.55, ease: 'sine.inOut' })
     .to([p.ringTop, p.ringBottom], { rotation: (i) => (i === 0 ? -52 : 52), duration: 0.45, ease: 'sine.inOut' }, '<')
     .to(p.letters, { scale: 1.06, opacity: 0.72, duration: 0.45, ease: 'sine.inOut' }, '<');
 
-  // 2. Magnetic Snap! Core pulls all parts home with crisp elastic lock
-  tl.to([p.ringTop, p.ringBottom], {
-    x: 0,
-    y: 0,
-    rotation: 0,
-    scale: 1,
-    opacity: 1,
-    duration: 0.85,
-    ease: 'elastic.out(1.05, 0.46)',
-  })
-    .to(p.letters, {
-      x: 0,
-      y: 0,
-      rotation: 0,
-      scale: 1,
-      opacity: 1,
-      duration: 0.78,
-      stagger: 0.045,
-      ease: 'elastic.out(1.1, 0.44)',
-    }, '-=0.74')
-    .to([...p.slashTop, ...p.slashBottom], {
-      x: 0,
-      y: 0,
-      rotation: 0,
-      opacity: 1,
-      duration: 0.68,
-      stagger: 0.035,
-      ease: 'back.out(2.2)',
-    }, '-=0.66')
-    .to(p.dot, {
-      x: 0,
-      y: 0,
-      scale: 1,
-      opacity: 1,
-      duration: 0.72,
-      ease: 'elastic.out(1.3, 0.4)',
-    }, '-=0.62');
+  tl.to([p.ringTop, p.ringBottom], { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.85, ease: 'elastic.out(1.05, 0.46)' })
+    .to(p.letters, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.78, stagger: 0.045, ease: 'elastic.out(1.1, 0.44)' }, '-=0.74')
+    .to([...p.slashTop, ...p.slashBottom], { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.68, stagger: 0.035, ease: 'back.out(2.2)' }, '-=0.66')
+    .to(p.dot, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.72, ease: 'elastic.out(1.3, 0.4)' }, '-=0.62');
 
-  // 3. Magnetic ripple & HUB pulled into tight lockup
   tl.to(p.ripple1, { opacity: 0.75, scale: 1.24, duration: 0.52, ease: 'power3.out' }, '-=0.65')
     .to(p.ripple1, { opacity: 0, scale: 1.48, duration: 0.45, ease: 'power2.out' }, '-=0.18')
     .to(p.bridge, { scaleY: 1, opacity: 1, duration: 0.42, ease: 'back.out(1.8)' }, '-=0.72')
-    .to(p.hubLetters, {
-      x: 0,
-      opacity: 1,
-      duration: 0.68,
-      stagger: 0.06,
-      ease: 'elastic.out(1.0, 0.5)',
-    }, '-=0.68')
+    .to(p.hubLetters, { x: 0, opacity: 1, duration: 0.68, stagger: 0.06, ease: 'elastic.out(1.0, 0.5)' }, '-=0.68')
     .to(p.bar, { scaleX: 1, opacity: 1, duration: 0.42, ease: 'expo.out' }, '-=0.52')
     .to([p.kicker, p.sub], { opacity: 1, x: 0, duration: 0.4, stagger: 0.06, ease: 'power2.out' }, '-=0.48')
     .to(p.aura, { scale: 1, opacity: 0.74, duration: 0.6, ease: 'sine.out' }, '-=0.4');
 
-  // 4. Subtle magnetic equilibrium breath while reading lockup
   tl.to(p.ringTop, { rotation: 3.5, duration: 0.9, ease: 'sine.inOut' })
     .to(p.ringBottom, { rotation: -3.5, duration: 0.9, ease: 'sine.inOut' }, '<')
     .to([p.ringTop, p.ringBottom], { rotation: 0, duration: 0.9, ease: 'sine.inOut' });
 
-  // 5. Magnetic repulsion release into next cycle
   tl.to(p.ringTop, { x: -135, y: -120, rotation: -38, scale: 0.88, opacity: 0.35, duration: 0.55, ease: 'power3.inOut' })
     .to(p.ringBottom, { x: 135, y: 120, rotation: 38, scale: 0.88, opacity: 0.35, duration: 0.55, ease: 'power3.inOut' }, '<')
     .to(p.K, { x: -240, y: -165, rotation: -18, opacity: 0.25, duration: 0.5, ease: 'power2.inOut' }, '<')
@@ -345,43 +313,22 @@ function buildV02Magnetic(gsap, p) {
 function buildV03Pinball(gsap, p) {
   const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.25 });
 
-  // Arena starts dimmed; pinball dot lights up every bumper it strikes!
   tl.set(p.allSvg, { opacity: 0.22 });
   tl.set(p.dot, { svgOrigin: ORIGINS.dot, opacity: 1, x: -760, y: -560, scale: 1.45 });
   tl.set(p.hubLetters, { opacity: 0.28, y: 0, scale: 1 });
   tl.set(p.bar, { scaleX: 0.2, opacity: 0.35 });
 
   const bumperHit = (el, origin, dx, dy, rot, at) => {
-    tl.to(el, {
-      svgOrigin: origin,
-      opacity: 1,
-      x: dx,
-      y: dy,
-      scaleX: 1.18,
-      scaleY: 0.86,
-      rotation: rot,
-      duration: 0.11,
-      ease: 'power2.out',
-    }, at).to(el, {
-      x: 0,
-      y: 0,
-      scaleX: 1,
-      scaleY: 1,
-      rotation: 0,
-      duration: 0.48,
-      ease: 'elastic.out(1.3, 0.38)',
-    });
+    tl.to(el, { svgOrigin: origin, opacity: 1, x: dx, y: dy, scaleX: 1.18, scaleY: 0.86, rotation: rot, duration: 0.11, ease: 'power2.out' }, at)
+      .to(el, { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 0.48, ease: 'elastic.out(1.3, 0.38)' });
   };
 
-  // Launch -> strike K
   tl.to(p.dot, { x: -465, y: -350, scaleX: 1.32, scaleY: 0.78, duration: 0.24, ease: 'power2.in' });
   bumperHit(p.K, ORIGINS.K, -26, -18, -11, '-=0.02');
 
-  // Ricochet K -> A
   tl.to(p.dot, { x: -205, y: -355, scaleX: 1.28, scaleY: 0.82, duration: 0.2, ease: 'power1.inOut' }, '-=0.45');
   bumperHit(p.A, ORIGINS.A, 24, -22, 12, '-=0.02');
 
-  // Ricochet A -> top-right slashes + ring-top
   tl.to(p.dot, { x: -28, y: -495, scaleX: 0.82, scaleY: 1.3, duration: 0.18, ease: 'power1.inOut' }, '-=0.44')
     .to(p.ringTop, { svgOrigin: ORIGINS.center, opacity: 1, scale: 1.05, rotation: 6, duration: 0.13, ease: 'power2.out' }, '-=0.02')
     .to(p.ringTop, { scale: 1, rotation: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.42)' })
@@ -389,7 +336,6 @@ function buildV03Pinball(gsap, p) {
     .to(p.slashTop, { x: 0, y: 0, duration: 0.44, stagger: 0.03, ease: 'elastic.out(1.2, 0.4)' }, '-=0.38')
     .fromTo(p.ripple1, { opacity: 0.8, scale: 0.85 }, { opacity: 0, scale: 1.38, duration: 0.55, ease: 'power2.out' }, '-=0.52');
 
-  // Drop fast across center -> strike O + bottom-left slashes
   tl.to(p.dot, { x: -445, y: -85, scaleX: 1.3, scaleY: 0.8, duration: 0.22, ease: 'power1.inOut' }, '-=0.44');
   bumperHit(p.O, ORIGINS.O, -30, 18, -14, '-=0.02');
 
@@ -399,41 +345,22 @@ function buildV03Pinball(gsap, p) {
     .to(p.ringBottom, { svgOrigin: ORIGINS.center, opacity: 1, scale: 1.05, rotation: -6, duration: 0.13, ease: 'power2.out' }, '-=0.48')
     .to(p.ringBottom, { scale: 1, rotation: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.42)' }, '-=0.36');
 
-  // Flipper launch -> strike S -> ricochet into HUB score bumpers!
   tl.to(p.dot, { x: -165, y: -88, scaleX: 1.35, scaleY: 0.78, duration: 0.2, ease: 'power2.inOut' }, '-=0.46');
   bumperHit(p.S, ORIGINS.S, 24, 14, 11, '-=0.02');
 
   tl.to(p.dot, { x: 250, y: -150, scale: 1.32, duration: 0.22, ease: 'power2.out' }, '-=0.40')
-    .to(p.hubLetters, {
-      opacity: 1,
-      y: -14,
-      scaleY: 1.18,
-      scaleX: 0.9,
-      duration: 0.16,
-      stagger: 0.065,
-      ease: 'power2.out',
-    }, '-=0.14')
-    .to(p.hubLetters, {
-      y: 0,
-      scaleY: 1,
-      scaleX: 1,
-      duration: 0.52,
-      stagger: 0.065,
-      ease: 'elastic.out(1.25, 0.4)',
-    }, '-=0.06')
+    .to(p.hubLetters, { opacity: 1, y: -14, scaleY: 1.18, scaleX: 0.9, duration: 0.16, stagger: 0.065, ease: 'power2.out' }, '-=0.14')
+    .to(p.hubLetters, { y: 0, scaleY: 1, scaleX: 1, duration: 0.52, stagger: 0.065, ease: 'elastic.out(1.25, 0.4)' }, '-=0.06')
     .to(p.bar, { scaleX: 1, opacity: 1, duration: 0.34, ease: 'back.out(1.8)' }, '-=0.42')
     .fromTo(p.ripple2, { opacity: 0.7, scale: 0.92 }, { opacity: 0, scale: 1.44, duration: 0.55, ease: 'power2.out' }, '-=0.48');
 
-  // Final arc: dot drops home into its socket with authentic bounce
   tl.to(p.dot, { x: 0, y: -48, scale: 1.1, duration: 0.22, ease: 'power2.out' }, '-=0.46')
     .to(p.dot, { x: 0, y: 0, scaleX: 1, scaleY: 1, scale: 1, duration: 0.52, ease: 'bounce.out' })
     .to(p.aura, { scale: 1.18, opacity: 0.96, duration: 0.25, ease: 'power2.out' }, '-=0.48')
     .to(p.aura, { scale: 1, opacity: 0.72, duration: 0.7, ease: 'sine.inOut' });
 
-  // Hold intact brand mark clearly
   tl.to({}, { duration: 1.85 });
 
-  // Smooth dim reset for next pinball shot
   tl.to(p.allSvg, { opacity: 0.22, duration: 0.35, ease: 'power2.inOut' })
     .to(p.hubLetters, { opacity: 0.28, duration: 0.35, ease: 'power2.inOut' }, '<');
 
@@ -443,7 +370,6 @@ function buildV03Pinball(gsap, p) {
 function buildV04Morph(gsap, p) {
   const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.2 });
 
-  // Core seed compressed state
   tl.set(p.ringTop, { svgOrigin: ORIGINS.center, scale: 0.14, rotation: -180, opacity: 0 });
   tl.set(p.ringBottom, { svgOrigin: ORIGINS.center, scale: 0.14, rotation: 180, opacity: 0 });
   tl.set(p.letters, { svgOrigin: ORIGINS.center, scaleX: 0.08, scaleY: 1.55, skewX: 28, opacity: 0 });
@@ -455,58 +381,25 @@ function buildV04Morph(gsap, p) {
   tl.set(p.bar, { scaleX: 0, opacity: 0 });
   tl.set([p.kicker, p.sub], { opacity: 0, y: 8 });
 
-  // 1. Liquid golden ring unfurl
   tl.to(p.aura, { scale: 1.32, opacity: 0.95, duration: 0.75, ease: 'power2.inOut' })
-    .to([p.ringTop, p.ringBottom], {
-      scale: 1,
-      rotation: 0,
-      opacity: 1,
-      duration: 1.05,
-      ease: 'expo.out',
-    }, '<')
+    .to([p.ringTop, p.ringBottom], { scale: 1, rotation: 0, opacity: 1, duration: 1.05, ease: 'expo.out' }, '<')
     .fromTo(p.ripple1, { opacity: 0.7, scale: 0.4 }, { opacity: 0, scale: 1.34, duration: 0.95, ease: 'expo.out' }, '<');
 
-  // 2. Sculptural letter morph solidification
-  tl.to(p.letters, {
-    scaleX: 1,
-    scaleY: 1,
-    skewX: 0,
-    opacity: 1,
-    duration: 0.82,
-    stagger: 0.08,
-    ease: 'power4.out',
-  }, '-=0.72')
-    .to(p.dot, {
-      scale: 1,
-      rotation: 0,
-      opacity: 1,
-      duration: 0.7,
-      ease: 'back.out(1.8)',
-    }, '-=0.52');
+  tl.to(p.letters, { scaleX: 1, scaleY: 1, skewX: 0, opacity: 1, duration: 0.82, stagger: 0.08, ease: 'power4.out' }, '-=0.72')
+    .to(p.dot, { scale: 1, rotation: 0, opacity: 1, duration: 0.7, ease: 'back.out(1.8)' }, '-=0.52');
 
-  // 3. Sweeping parallel diagonal ribbons flow across into HUB
   tl.to(p.slashTop, { scaleX: 1, x: 0, y: 0, opacity: 1, duration: 0.62, stagger: 0.07, ease: 'expo.out' }, '-=0.56')
     .to(p.slashBottom, { scaleX: 1, x: 0, y: 0, opacity: 1, duration: 0.62, stagger: 0.07, ease: 'expo.out' }, '-=0.58')
     .to(p.bridge, { scaleY: 1, opacity: 1, duration: 0.55, ease: 'expo.out' }, '-=0.45')
-    .to(p.hubLetters, {
-      opacity: 1,
-      scaleX: 1,
-      skewX: 0,
-      x: 0,
-      duration: 0.72,
-      stagger: 0.08,
-      ease: 'power4.out',
-    }, '-=0.46')
+    .to(p.hubLetters, { opacity: 1, scaleX: 1, skewX: 0, x: 0, duration: 0.72, stagger: 0.08, ease: 'power4.out' }, '-=0.46')
     .to(p.bar, { scaleX: 1, opacity: 1, duration: 0.52, ease: 'expo.out' }, '-=0.45')
     .to([p.kicker, p.sub], { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: 'power3.out' }, '-=0.42')
     .to(p.aura, { scale: 1, opacity: 0.7, duration: 0.75, ease: 'sine.inOut' }, '-=0.35');
 
-  // 4. Harmonic fluid breathing cycle
   tl.to(p.ringTop, { rotation: 8, scale: 1.025, duration: 1.05, ease: 'sine.inOut' })
     .to(p.ringBottom, { rotation: -8, scale: 1.025, duration: 1.05, ease: 'sine.inOut' }, '<')
     .to([p.ringTop, p.ringBottom], { rotation: 0, scale: 1, duration: 1.05, ease: 'sine.inOut' });
 
-  // 5. Seamless fold back into seed
   tl.to(p.hubLetters, { opacity: 0, scaleX: 0.25, skewX: 18, x: 14, duration: 0.42, stagger: 0.04, ease: 'power3.in' })
     .to([p.bridge, p.bar, p.kicker, p.sub], { opacity: 0, duration: 0.35, ease: 'power2.in' }, '<')
     .to([...p.slashTop, ...p.slashBottom], { opacity: 0, scaleX: 0.1, duration: 0.38, ease: 'power2.in' }, '-=0.3')
@@ -519,7 +412,6 @@ function buildV04Morph(gsap, p) {
 function buildV05RetroCartoon(gsap, p) {
   const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.22 });
 
-  // Rubber-hose anticipation squash on the whole mark
   tl.set(p.K, { svgOrigin: ORIGINS.K });
   tl.set(p.A, { svgOrigin: ORIGINS.A });
   tl.set(p.O, { svgOrigin: ORIGINS.O });
@@ -527,11 +419,9 @@ function buildV05RetroCartoon(gsap, p) {
   tl.set(p.dot, { svgOrigin: ORIGINS.dot });
   tl.set([p.ringTop, p.ringBottom], { svgOrigin: ORIGINS.center });
 
-  // 1. Deep comic anticipation crouch
   tl.to(p.allSvg, { scaleX: 1.18, scaleY: 0.78, y: 42, duration: 0.24, ease: 'power2.in' })
     .to(p.hubLetters, { scaleX: 1.14, scaleY: 0.8, y: 6, duration: 0.24, ease: 'power2.in' }, '<');
 
-  // 2. Elastic rubber hoop rebound + playful wave-hop across K -> A -> O -> S
   tl.to(p.ringTop, { scaleX: 0.9, scaleY: 1.14, y: -32, rotation: -14, duration: 0.24, ease: 'power2.out' })
     .to(p.ringBottom, { scaleX: 0.9, scaleY: 1.14, y: -18, rotation: 14, duration: 0.24, ease: 'power2.out' }, '<')
     .to([p.ringTop, p.ringBottom], { scaleX: 1, scaleY: 1, y: 0, rotation: 0, duration: 0.78, ease: 'elastic.out(1.35, 0.36)' });
@@ -547,135 +437,175 @@ function buildV05RetroCartoon(gsap, p) {
   letterHop(p.O, -12, '-=0.72');
   letterHop(p.S, 14, '-=0.60');
 
-  // 3. Cartoon exclamation slashes fan outward!
-  tl.to(p.slashTop, {
-    svgOrigin: ORIGINS['slash-t2'],
-    x: 42,
-    y: -34,
-    scale: 1.18,
-    rotation: 10,
-    duration: 0.18,
-    stagger: 0.04,
-    ease: 'back.out(2.5)',
-  }, '-=0.68')
+  tl.to(p.slashTop, { svgOrigin: ORIGINS['slash-t2'], x: 42, y: -34, scale: 1.18, rotation: 10, duration: 0.18, stagger: 0.04, ease: 'back.out(2.5)' }, '-=0.68')
     .to(p.slashTop, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.56, stagger: 0.04, ease: 'elastic.out(1.2, 0.38)' }, '-=0.46')
-    .to(p.slashBottom, {
-      svgOrigin: ORIGINS['slash-b2'],
-      x: -42,
-      y: 34,
-      scale: 1.18,
-      rotation: -10,
-      duration: 0.18,
-      stagger: 0.04,
-      ease: 'back.out(2.5)',
-    }, '-=0.64')
+    .to(p.slashBottom, { svgOrigin: ORIGINS['slash-b2'], x: -42, y: 34, scale: 1.18, rotation: -10, duration: 0.18, stagger: 0.04, ease: 'back.out(2.5)' }, '-=0.64')
     .to(p.slashBottom, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.56, stagger: 0.04, ease: 'elastic.out(1.2, 0.38)' }, '-=0.42');
 
-  // 4. Comical double-hop on the dot + stretchy rubber-hose bounce on HUB!
   tl.to(p.dot, { y: -155, scaleX: 0.8, scaleY: 1.32, duration: 0.22, ease: 'power2.out' }, '-=0.58')
     .to(p.dot, { y: 0, scaleX: 1.24, scaleY: 0.76, duration: 0.26, ease: 'bounce.out' })
     .to(p.dot, { scaleX: 1, scaleY: 1, duration: 0.35, ease: 'elastic.out(1.3, 0.4)' });
 
-  tl.to(p.hubLetters, {
-    y: -18,
-    scaleX: 0.84,
-    scaleY: 1.26,
-    rotation: (i) => (i % 2 === 0 ? -7 : 7),
-    duration: 0.2,
-    stagger: 0.075,
-    ease: 'power2.out',
-  }, '-=0.68')
-    .to(p.hubLetters, {
-      y: 0,
-      scaleX: 1,
-      scaleY: 1,
-      rotation: 0,
-      duration: 0.65,
-      stagger: 0.075,
-      ease: 'elastic.out(1.35, 0.36)',
-    }, '-=0.42')
+  tl.to(p.hubLetters, { y: -18, scaleX: 0.84, scaleY: 1.26, rotation: (i) => (i % 2 === 0 ? -7 : 7), duration: 0.2, stagger: 0.075, ease: 'power2.out' }, '-=0.68')
+    .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, rotation: 0, duration: 0.65, stagger: 0.075, ease: 'elastic.out(1.35, 0.36)' }, '-=0.42')
     .to(p.bar, { scaleX: 1.18, duration: 0.18, ease: 'power2.out' }, '-=0.55')
     .to(p.bar, { scaleX: 1, duration: 0.45, ease: 'elastic.out(1.2, 0.4)' }, '-=0.37');
 
-  // 5. Joyful idle hold before next bounce cycle
   tl.to({}, { duration: 1.55 });
-
   return tl;
 }
 
+// ==========================================================================
+// V06 EXPLOIT — CHOREOGRAPHED ENTRANCE + CONTINUOUS LIVING LOOP (NO DISAPPEAR)
+// ==========================================================================
 function buildV06Exploit(gsap, p) {
-  const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.3 });
+  const master = gsap.timeline();
 
-  // Precision tactical lock-on (zero >3Hz flashing — WCAG 2.3.1 compliant)
-  tl.set(p.ringTop, { svgOrigin: ORIGINS.center, opacity: 0, x: -84, rotation: -22 });
-  tl.set(p.ringBottom, { svgOrigin: ORIGINS.center, opacity: 0, x: 84, rotation: 22 });
-  tl.set(p.K, { svgOrigin: ORIGINS.K, opacity: 0, x: -72, skewX: -14 });
-  tl.set(p.A, { svgOrigin: ORIGINS.A, opacity: 0, x: 72, skewX: 14 });
-  tl.set(p.O, { svgOrigin: ORIGINS.O, opacity: 0, x: 64, skewX: -12 });
-  tl.set(p.S, { svgOrigin: ORIGINS.S, opacity: 0, x: -64, skewX: 12 });
-  tl.set(p.slashTop, { svgOrigin: ORIGINS['slash-t2'], opacity: 0, x: 120, y: -76 });
-  tl.set(p.slashBottom, { svgOrigin: ORIGINS['slash-b2'], opacity: 0, x: -120, y: 76 });
-  tl.set(p.dot, { svgOrigin: ORIGINS.dot, opacity: 0, scale: 0.2 });
-  tl.set(p.bridge, { scaleY: 0, opacity: 0, transformOrigin: 'top center' });
-  tl.set(p.hubLetters, { opacity: 0, x: -14, skewX: -12 });
-  tl.set(p.bar, { scaleX: 0, opacity: 0 });
+  // Set exact SVG pivots once
+  gsap.set([p.ringTop, p.ringBottom], { svgOrigin: ORIGINS.center });
+  gsap.set(p.K, { svgOrigin: ORIGINS.K });
+  gsap.set(p.A, { svgOrigin: ORIGINS.A });
+  gsap.set(p.O, { svgOrigin: ORIGINS.O });
+  gsap.set(p.S, { svgOrigin: ORIGINS.S });
+  gsap.set(p.dot, { svgOrigin: ORIGINS.dot });
+  gsap.set(p.slashTop, { svgOrigin: ORIGINS['slash-t2'] });
+  gsap.set(p.slashBottom, { svgOrigin: ORIGINS['slash-b2'] });
 
-  // 1. Tactical perimeter acquisition (rings lock hard)
-  tl.to([p.ringTop, p.ringBottom], {
-    opacity: 1,
-    x: 0,
-    rotation: 0,
-    duration: 0.48,
-    stagger: 0.08,
-    ease: 'expo.out',
-  })
-    .fromTo(p.ripple1, { opacity: 0.65, scale: 0.88 }, { opacity: 0, scale: 1.32, duration: 0.55, ease: 'expo.out' }, '<');
+  // ----- PHASE 1: INITIAL CHOREOGRAPHED ENTRANCE (RUNS ONCE ON LOAD) -----
+  const intro = gsap.timeline();
+  intro.set(p.ringTop, { opacity: 0, x: -70, rotation: -20, scale: 0.88 });
+  intro.set(p.ringBottom, { opacity: 0, x: 70, rotation: 20, scale: 0.88 });
+  intro.set([p.K, p.S], { opacity: 0, x: -58, skewX: -12 });
+  intro.set([p.A, p.O], { opacity: 0, x: 58, skewX: 12 });
+  intro.set(p.slashTop, { opacity: 0, x: 96, y: -58, scale: 0.72 });
+  intro.set(p.slashBottom, { opacity: 0, x: -96, y: 58, scale: 0.72 });
+  intro.set(p.dot, { opacity: 0, scale: 0.18, y: -42 });
+  intro.set(p.bridge, { scaleY: 0, opacity: 0, transformOrigin: 'center center' });
+  intro.set(p.hubLetters, { opacity: 0, y: 22, scaleX: 1.24, scaleY: 0.68, rotation: -4 });
+  intro.set(p.bar, { scaleX: 0, opacity: 0 });
+  intro.set([p.kicker, p.sub].filter(Boolean), { opacity: 0, x: -10 });
+  if (p.restricted) intro.set(p.restricted, { opacity: 0, x: 18, scale: 0.96 });
+  if (p.googleBtn) intro.set(p.googleBtn, { opacity: 0, y: 14, scaleX: 0.96, scaleY: 1.04 });
+  if (p.requestBtn) intro.set(p.requestBtn, { opacity: 0, y: 14, scaleX: 0.96, scaleY: 1.04 });
 
-  // 2. Cryptographic horizontal slice acquisition of K-A-O-S
-  tl.to([p.K, p.A, p.O, p.S], {
-    opacity: 1,
-    x: 0,
-    skewX: 0,
-    duration: 0.38,
-    stagger: 0.075,
-    ease: 'expo.out',
-  }, '-=0.26')
-    .to(p.dot, { opacity: 1, scale: 1, duration: 0.34, ease: 'back.out(2.2)' }, '-=0.14');
+  // 1. Snappy emblem lock-on (fast, punchy, immediately interactive)
+  intro
+    .to([p.ringTop, p.ringBottom], { opacity: 1, x: 0, rotation: 0, scale: 1, duration: 0.36, stagger: 0.04, ease: 'back.out(1.6)' })
+    .fromTo(p.ripple1, { opacity: 0.62, scale: 0.86 }, { opacity: 0, scale: 1.32, duration: 0.44, ease: 'expo.out' }, '<')
+    .to([p.K, p.A, p.O, p.S], { opacity: 1, x: 0, skewX: 0, duration: 0.28, stagger: 0.035, ease: 'expo.out' }, '-=0.24')
+    .to(p.dot, { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: 'bounce.out' }, '-=0.16')
+    .to(p.slashTop, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.22, stagger: 0.03, ease: 'back.out(2.1)' }, '-=0.22')
+    .to(p.slashBottom, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.22, stagger: 0.03, ease: 'back.out(2.1)' }, '-=0.2');
 
-  // 3. Packet burst on the 6 diagonal slashes
-  tl.to(p.slashTop, { opacity: 1, x: 0, y: 0, duration: 0.26, stagger: 0.055, ease: 'power4.out' }, '-=0.22')
-    .to(p.slashBottom, { opacity: 1, x: 0, y: 0, duration: 0.26, stagger: 0.055, ease: 'power4.out' }, '-=0.22');
+  // 2. Bridge + Surprise Elastic HUB pop!
+  intro
+    .to(p.bridge, { scaleY: 1, opacity: 1, duration: 0.22, ease: 'back.out(1.9)' }, '-=0.16')
+    .to(p.hubLetters, { opacity: 1, y: -6, scaleX: 0.92, scaleY: 1.14, rotation: 0, duration: 0.16, stagger: 0.04, ease: 'power3.out' }, '-=0.14')
+    .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, duration: 0.44, stagger: 0.04, ease: 'elastic.out(1.2, 0.42)' }, '-=0.05')
+    .to(p.bar, { scaleX: 1, opacity: 1, duration: 0.28, ease: 'expo.out' }, '-=0.38')
+    .to([p.kicker, p.sub].filter(Boolean), { opacity: 1, x: 0, duration: 0.24, stagger: 0.04, ease: 'power2.out' }, '-=0.34');
 
-  // 4. Bridge + HUB terminal lock + Exploit Skull synchronized pulse!
-  tl.to(p.bridge, { scaleY: 1, opacity: 1, duration: 0.3, ease: 'expo.out' }, '-=0.12')
-    .to(p.hubLetters, {
-      opacity: 1,
-      x: 0,
-      skewX: 0,
-      duration: 0.36,
-      stagger: 0.07,
-      ease: 'expo.out',
-    }, '-=0.18')
-    .to(p.bar, { scaleX: 1, opacity: 1, duration: 0.32, ease: 'expo.out' }, '-=0.22');
-
+  // 3. ACCESS RESTRICTED seal + Exploit Skull synchronized pulse
+  if (p.restricted) {
+    intro.to(p.restricted, { opacity: 1, x: 0, scale: 1, duration: 0.34, ease: 'back.out(1.5)' }, 0.18);
+  }
   if (p.skull) {
-    tl.to(p.skull, { scale: 1.2, rotation: -6, duration: 0.18, ease: 'power2.out' }, '-=0.26')
-      .to(p.skull, { scale: 1, rotation: 0, duration: 0.44, ease: 'elastic.out(1.2, 0.45)' });
+    intro
+      .to(p.skull, { scale: 1.18, rotation: -7, duration: 0.14, ease: 'power2.out' }, 0.36)
+      .to(p.skull, { scale: 1, rotation: 0, duration: 0.4, ease: 'elastic.out(1.2, 0.42)' }, 0.5);
   }
 
-  // 5. Controlled single signal-shift hiccup mid-hold (gentle, crisp, non-flashing)
-  tl.to({}, { duration: 1.15 })
-    .to([p.K, p.S], { x: 26, duration: 0.09, ease: 'power2.inOut' })
-    .to([p.A, p.O], { x: -24, duration: 0.09, ease: 'power2.inOut' }, '<')
-    .to([p.K, p.A, p.O, p.S], { x: 0, duration: 0.26, ease: 'expo.out' })
-    .to({}, { duration: 1.05 });
+  // 4. Rail energy sweep + Coordinated Buttons Entrance (visible & clickable by ~0.72s!)
+  if (p.railPulse) {
+    intro.fromTo(p.railPulse, { x: -180, opacity: 0.9 }, { x: 860, opacity: 0, duration: 0.62, ease: 'power2.inOut' }, 0.24);
+  }
+  const authButtons = [p.googleBtn, p.requestBtn].filter(Boolean);
+  if (authButtons.length > 0) {
+    intro.to(authButtons, {
+      opacity: 1,
+      y: 0,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 0.42,
+      stagger: 0.085,
+      ease: 'back.out(1.65)',
+      clearProps: 'scaleX,scaleY',
+    }, 0.26);
+  }
 
-  // 6. Clean horizontal de-sync fade for loop restart
-  tl.to(p.hubLetters, { opacity: 0, x: 14, duration: 0.24, stagger: 0.03, ease: 'power2.in' })
-    .to([p.bridge, p.bar], { opacity: 0, duration: 0.2, ease: 'power2.in' }, '<')
-    .to(p.allSvg, { opacity: 0, x: (i) => (i % 2 === 0 ? -36 : 36), duration: 0.28, ease: 'power2.in' }, '-=0.16');
+  // ----- PHASE 2: LIVING CONTINUOUS LOOP (LOGO & HUB ALWAYS VISIBLE & BONDED) -----
+  const loop = gsap.timeline({ repeat: -1, repeatDelay: 0.55 });
 
-  return tl;
+  // Hold calmly first so entrance breathes
+  loop.to({}, { duration: 1.3 });
+
+  // Beat A: Anticipation recoil on slashes & rings + elastic snap + aura pulse
+  loop
+    .to(p.slashTop, { x: 24, y: -16, duration: 0.14, stagger: 0.025, ease: 'power2.in' })
+    .to(p.slashBottom, { x: -24, y: 16, duration: 0.14, stagger: 0.025, ease: 'power2.in' }, '<')
+    .to(p.ringTop, { rotation: -4, scale: 0.97, duration: 0.16, ease: 'power2.in' }, '<')
+    .to(p.ringBottom, { rotation: 4, scale: 0.97, duration: 0.16, ease: 'power2.in' }, '<')
+    .to([...p.slashTop, ...p.slashBottom], { x: 0, y: 0, duration: 0.44, stagger: 0.02, ease: 'elastic.out(1.2, 0.44)' })
+    .to([p.ringTop, p.ringBottom], { rotation: 0, scale: 1, duration: 0.52, ease: 'elastic.out(1.1, 0.46)' }, '<')
+    .fromTo(p.ripple1, { opacity: 0.52, scale: 0.88 }, { opacity: 0, scale: 1.32, duration: 0.58, ease: 'power2.out' }, '<')
+    .to(p.aura, { scale: 1.14, opacity: 0.92, duration: 0.25, ease: 'power2.out' }, '<')
+    .to(p.aura, { scale: 1, opacity: 0.7, duration: 0.65, ease: 'sine.inOut' });
+
+  // Beat B: Surprise HUB Elastic Pop (dot hops -> energy crosses bridge -> H-U-B squash & spring!)
+  loop
+    .to(p.dot, { y: -38, scaleX: 0.86, scaleY: 1.2, duration: 0.15, ease: 'power2.out' }, '-=0.52')
+    .to(p.dot, { y: 0, scaleX: 1, scaleY: 1, duration: 0.44, ease: 'bounce.out' })
+    .to(p.bridge, { scaleY: 1.14, opacity: 1, duration: 0.14, ease: 'power2.out' }, '-=0.44')
+    .to(p.bridge, { scaleY: 1, opacity: 0.9, duration: 0.34, ease: 'elastic.out(1.1, 0.48)' })
+    .to(p.hubLetters, { y: 4, scaleX: 1.12, scaleY: 0.84, duration: 0.11, stagger: 0.04, ease: 'power2.in' }, '-=0.48')
+    .to(p.hubLetters, { y: -9, scaleX: 0.92, scaleY: 1.12, duration: 0.17, stagger: 0.045, ease: 'power2.out' })
+    .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, duration: 0.56, stagger: 0.045, ease: 'elastic.out(1.25, 0.4)' })
+    .to(p.bar, { scaleX: 1.18, duration: 0.16, ease: 'power2.out' }, '-=0.58')
+    .to(p.bar, { scaleX: 1, duration: 0.44, ease: 'elastic.out(1.15, 0.44)' }, '-=0.42');
+
+  // Beat C: Exploit Skull micro-nod + Signal bars ripple
+  if (p.skull) {
+    loop
+      .to(p.skull, { scale: 1.15, rotation: -6, duration: 0.15, ease: 'power2.out' }, '-=0.54')
+      .to(p.skull, { scale: 1, rotation: 0, duration: 0.46, ease: 'elastic.out(1.2, 0.45)' });
+  }
+  if (p.signalBars.length > 0) {
+    loop
+      .to(p.signalBars, { scaleX: 1.35, opacity: 1, duration: 0.16, stagger: 0.05, ease: 'power2.out' }, '-=0.52')
+      .to(p.signalBars, { scaleX: 1, opacity: (i) => [0.72, 0.55, 0.35][i] ?? 0.5, duration: 0.36, stagger: 0.05, ease: 'sine.out' }, '-=0.34');
+  }
+
+  // Beat D: Rail pulse -> Synchronized Button Idle Micro-Sheen (stable hitbox, zero layout shift)
+  if (p.railPulse) {
+    loop.fromTo(p.railPulse, { x: -180, opacity: 0.88 }, { x: 860, opacity: 0, duration: 0.78, ease: 'power2.inOut' }, '-=0.36');
+  }
+  if (p.googleSheen) {
+    loop.fromTo(p.googleSheen, { xPercent: -130, opacity: 0.9 }, { xPercent: 340, opacity: 0, duration: 0.72, ease: 'power2.inOut' }, '-=0.52');
+  }
+  if (p.googleArrow) {
+    loop
+      .to(p.googleArrow, { x: 4, duration: 0.18, ease: 'power2.out' }, '-=0.58')
+      .to(p.googleArrow, { x: 0, duration: 0.36, ease: 'elastic.out(1.1, 0.5)' }, '-=0.4');
+  }
+  if (p.requestSheen) {
+    loop.fromTo(p.requestSheen, { xPercent: -130, opacity: 0.85 }, { xPercent: 340, opacity: 0, duration: 0.72, ease: 'power2.inOut' }, '-=0.54');
+  }
+  if (p.requestIcon) {
+    loop
+      .to(p.requestIcon, { rotation: -10, scale: 1.1, duration: 0.16, ease: 'power2.out' }, '-=0.58')
+      .to(p.requestIcon, { rotation: 0, scale: 1, duration: 0.42, ease: 'elastic.out(1.2, 0.45)' }, '-=0.42');
+  }
+
+  // Beat E: Calm hold + signature subtle Exploit signal-shift snap (WCAG 2.3.1 safe, no flash)
+  loop
+    .to({}, { duration: 1.1 })
+    .to([p.K, p.S], { x: 18, duration: 0.085, ease: 'power2.inOut' })
+    .to([p.A, p.O], { x: -16, duration: 0.085, ease: 'power2.inOut' }, '<')
+    .to([p.K, p.A, p.O, p.S], { x: 0, duration: 0.28, ease: 'expo.out' })
+    .to({}, { duration: 0.85 });
+
+  master.add(intro).add(loop, '+=0.05');
+  return master;
 }
 
 const BUILDERS = {
@@ -687,7 +617,70 @@ const BUILDERS = {
   v06: buildV06Exploit,
 };
 
-export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initialVariant = 'v01' } = {}) {
+// ==========================================================================
+// BUTTON HOVER (MAGNETIC + ELASTIC) & CLICK (SQUASH & STRETCH) ENGINE
+// ==========================================================================
+function attachButtonInteractions(gsap, getIsPaused) {
+  const buttons = [
+    document.getElementById('kaos-google-auth'),
+    document.getElementById('kaos-request-access-btn'),
+  ].filter(Boolean);
+
+  if (!gsap || buttons.length === 0) return;
+  const finePointer = window.matchMedia('(pointer: fine)');
+
+  for (const btn of buttons) {
+    if (btn.dataset.motionBound === '1') continue;
+    btn.dataset.motionBound = '1';
+
+    const pulseRing = btn.querySelector('.kaos-btn-pulse');
+    const sheen = btn.querySelector('.kaos-btn-sheen');
+    const quickX = gsap.quickTo(btn, 'x', { duration: 0.26, ease: 'power3.out' });
+    const quickY = gsap.quickTo(btn, 'y', { duration: 0.26, ease: 'power3.out' });
+
+    btn.addEventListener('pointerenter', () => {
+      if (getIsPaused() || btn.disabled) return;
+      gsap.to(btn, { scale: 1.018, duration: 0.26, ease: 'back.out(2.2)', overwrite: 'auto' });
+      if (sheen) {
+        gsap.fromTo(sheen, { xPercent: -130, opacity: 0.9 }, { xPercent: 340, opacity: 0, duration: 0.56, ease: 'power2.out', overwrite: true });
+      }
+    });
+
+    btn.addEventListener('pointermove', (e) => {
+      if (getIsPaused() || btn.disabled || !finePointer.matches) return;
+      const rect = btn.getBoundingClientRect();
+      const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+      const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+      quickX(Math.max(-3.5, Math.min(3.5, relX * 3.5)));
+      quickY(Math.max(-2, Math.min(2, relY * 2)));
+    });
+
+    btn.addEventListener('pointerleave', () => {
+      quickX(0);
+      quickY(0);
+      if (!getIsPaused()) {
+        gsap.to(btn, { scale: 1, scaleX: 1, scaleY: 1, duration: 0.42, ease: 'elastic.out(1.1, 0.5)', overwrite: 'auto' });
+      } else {
+        gsap.set(btn, { x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 });
+      }
+    });
+
+    btn.addEventListener('pointerdown', () => {
+      if (getIsPaused() || btn.disabled) return;
+      gsap.to(btn, { scaleX: 1.032, scaleY: 0.93, duration: 0.08, ease: 'power2.out', overwrite: 'auto' });
+      if (pulseRing) {
+        gsap.fromTo(pulseRing, { opacity: 0.78, scale: 0.98 }, { opacity: 0, scale: 1.045, duration: 0.38, ease: 'power2.out', overwrite: true });
+      }
+    });
+
+    btn.addEventListener('pointerup', () => {
+      if (getIsPaused()) return;
+      gsap.to(btn, { scaleX: 1, scaleY: 1, scale: 1.01, duration: 0.46, ease: 'elastic.out(1.25, 0.42)', overwrite: 'auto' });
+    });
+  }
+}
+
+export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initialVariant = 'v06' } = {}) {
   const container = document.getElementById(containerId);
   if (!container) throw new Error(`Container #${containerId} não encontrado.`);
 
@@ -705,26 +698,33 @@ export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initia
   const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const toggleBtn = document.getElementById('kaos-motion-toggle');
   const toggleLabel = document.getElementById('kaos-motion-toggle-label');
+  const toggleSr = document.getElementById('kaos-motion-toggle-sr');
   const variantTagEl = document.getElementById('kaos-variant-tag');
 
-  let currentId = VARIANTS[initialVariant] ? initialVariant : 'v01';
+  let currentId = VARIANTS[initialVariant] ? initialVariant : 'v06';
   let timeline = null;
   let userPaused = false;
+  let externallyPaused = false;
   let reducedMotion = mqReduce.matches;
+
+  const isMotionPaused = () => userPaused || reducedMotion || externallyPaused;
 
   function syncToggleUI() {
     const paused = userPaused || reducedMotion;
     document.body.classList.toggle('motion-paused', paused);
     if (toggleLabel) {
-      toggleLabel.textContent = paused ? 'Reproduzir animação' : 'Pausar animação';
+      toggleLabel.textContent = paused ? 'MOTION: PAUSED' : 'MOTION: AUTO';
+    }
+    if (toggleSr) {
+      toggleSr.textContent = paused ? ' — Reproduzir animação' : ' — Pausar animação';
     }
     if (toggleBtn) {
-      toggleBtn.setAttribute('aria-label', paused ? 'Reproduzir animação da marca' : 'Pausar animação da marca');
+      toggleBtn.setAttribute('title', paused ? 'Reproduzir animação da marca' : 'Pausar animação da marca');
     }
   }
 
   function applyVariant(id) {
-    const key = VARIANTS[id] ? id : 'v01';
+    const key = VARIANTS[id] ? id : 'v06';
     currentId = key;
     document.documentElement.dataset.motionVariant = key;
 
@@ -749,9 +749,9 @@ export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initia
       return;
     }
 
-    const builder = BUILDERS[key] || buildV01Surprise;
+    const builder = BUILDERS[key] || buildV06Exploit;
     timeline = builder(gsap, parts);
-    if (userPaused || document.hidden) {
+    if (isMotionPaused() || document.hidden) {
       timeline.pause();
     }
     syncToggleUI();
@@ -760,10 +760,18 @@ export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initia
   function setPaused(paused) {
     userPaused = Boolean(paused);
     if (timeline) {
-      if (userPaused) timeline.pause();
-      else if (!reducedMotion && !document.hidden) timeline.play();
+      if (isMotionPaused()) timeline.pause();
+      else if (!document.hidden) timeline.play();
     }
     syncToggleUI();
+  }
+
+  function setExternalPause(paused) {
+    externallyPaused = Boolean(paused);
+    if (timeline) {
+      if (isMotionPaused()) timeline.pause();
+      else if (!document.hidden) timeline.play();
+    }
   }
 
   function replay() {
@@ -789,7 +797,7 @@ export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initia
   document.addEventListener('visibilitychange', () => {
     if (!timeline) return;
     if (document.hidden) timeline.pause();
-    else if (!userPaused && !reducedMotion) timeline.play();
+    else if (!isMotionPaused()) timeline.play();
   });
 
   mqReduce.addEventListener?.('change', (e) => {
@@ -797,17 +805,16 @@ export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initia
     applyVariant(currentId);
   });
 
+  attachButtonInteractions(gsap, isMotionPaused);
   applyVariant(currentId);
 
-  const api = {
+  return {
     getVariant: () => currentId,
     setVariant: applyVariant,
-    replay,
     pause: () => setPaused(true),
     play: () => setPaused(false),
-    isPaused: () => userPaused || reducedMotion,
-    variants: VARIANTS,
+    setExternalPause,
+    replay,
+    isReduced: () => reducedMotion,
   };
-  window.__KAOS_MOTION__ = api;
-  return api;
 }

@@ -6,6 +6,14 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.2"
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4"
+  },
+  "scripts": {
+    "build": "node tools/build-public.mjs",
+    "test": "node --test"
   }
 }

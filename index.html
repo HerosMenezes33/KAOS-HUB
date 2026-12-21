@@ -41,44 +41,42 @@
     <div class="kaos-backdrop__beam"></div>
   </div>
 
-  <header class="kaos-topbar">
+  <!-- Public Gate Telemetry Header (hidden once authenticated into Private CRM) -->
+  <header class="kaos-topbar" id="kaos-public-topbar">
     <div class="kaos-topbar__left">
       <span class="kaos-sys-tag">
         <span>SYS://KAOS.HUB</span>
         <span class="kaos-sys-tag__sep" aria-hidden="true">/</span>
-        <span class="kaos-sys-tag__sub">NODE-00 · V3.1</span>
+        <span class="kaos-sys-tag__sub">NODE-00 · EXPLOIT</span>
       </span>
     </div>
     <div class="kaos-topbar__right">
       <span class="kaos-clock" id="kaos-clock" aria-label="Relógio do sistema">--.--.---- --:--:--</span>
-      <button type="button" class="kaos-motion-toggle" id="kaos-motion-toggle">
-        <span class="kaos-motion-toggle__icon" aria-hidden="true">
-          <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor">
-            <rect x="2" y="1.5" width="3" height="9" rx="0.8"/>
-            <rect x="7" y="1.5" width="3" height="9" rx="0.8"/>
-          </svg>
-        </span>
-        <span id="kaos-motion-toggle-label">Pausar animação</span>
-      </button>
     </div>
   </header>
 
-  <main class="kaos-main">
-    <!-- Unauthenticated / Blocked Access Gate -->
+  <main class="kaos-main" id="kaos-main">
+    <!-- ================================================================
+         PUBLIC ACCESS GATE — HORIZONTAL V06 EXPLOIT COMPOSITION
+         ================================================================ -->
     <section class="kaos-gate" id="kaos-gate-card" aria-labelledby="kaos-gate-title">
       <h1 class="sr-only" id="kaos-gate-title">KAOS HUB</h1>
       <div class="kaos-gate__accent" aria-hidden="true"></div>
+      <span class="kaos-gate__corner kaos-gate__corner--tl" aria-hidden="true"></span>
+      <span class="kaos-gate__corner kaos-gate__corner--tr" aria-hidden="true"></span>
+      <span class="kaos-gate__corner kaos-gate__corner--bl" aria-hidden="true"></span>
+      <span class="kaos-gate__corner kaos-gate__corner--br" aria-hidden="true"></span>
 
-      <!-- Permanent KA/OS + HUB Animated Brand Lockup (V06 Exploit) -->
-      <div class="kaos-brand-stage">
+      <!-- Upper Horizontal Band: Brand Lockup (Left) + Access Restricted Seal (Right) -->
+      <div class="kaos-gate__hero">
         <div class="kaos-brand-lockup">
           <div class="kaos-emblem-wrap">
             <div class="kaos-emblem-aura" id="kaos-emblem-aura" aria-hidden="true"></div>
             <div class="kaos-emblem-ripple" id="kaos-ripple-1" aria-hidden="true"></div>
             <div class="kaos-emblem-ripple" id="kaos-ripple-2" aria-hidden="true"></div>
-            <div id="kaos-emblem-slot" style="width:100%;height:100%;">
+            <div id="kaos-emblem-slot" class="kaos-emblem-slot">
               <noscript>
-                <img src="/assets/kaos-mark.png" alt="Logotipo oficial KAOS" width="144" height="144">
+                <img src="/assets/kaos-mark.png" alt="Logotipo oficial KAOS" width="128" height="128">
               </noscript>
             </div>
           </div>
@@ -96,30 +94,45 @@
             </div>
           </div>
         </div>
+
+        <!-- Refined ACCESS RESTRICTED Seal with Animated Exploit Skull -->
+        <div class="kaos-restricted" id="kaos-restricted-seal" role="status" aria-label="Access Restricted — Exploit Guard">
+          <div class="kaos-restricted__top">
+            <span class="kaos-exploit-skull" id="kaos-exploit-skull" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 2.5C9.4 2.5 4.5 7.2 4.5 13.7C4.5 17.5 6.4 20.6 9.2 22.4V26.4C9.2 27.5 10.1 28.4 11.2 28.4H20.8C21.9 28.4 22.8 27.5 22.8 26.4V22.4C25.6 20.6 27.5 17.5 27.5 13.7C27.5 7.2 22.6 2.5 16 2.5Z" fill="#FEDD02"/>
+                <path d="M9.1 13.2L14.2 14.5L13.1 18.2H9.6L9.1 13.2Z" fill="#070B12"/>
+                <path d="M22.9 13.2L17.8 14.5L18.9 18.2H22.4L22.9 13.2Z" fill="#070B12"/>
+                <path d="M16 17.6L14.4 20.8H17.6L16 17.6Z" fill="#070B12"/>
+                <rect x="12.1" y="23.6" width="1.7" height="4.8" fill="#070B12"/>
+                <rect x="15.15" y="23.6" width="1.7" height="4.8" fill="#070B12"/>
+                <rect x="18.2" y="23.6" width="1.7" height="4.8" fill="#070B12"/>
+                <path d="M13 6.2H19L17.8 8H14.2L13 6.2Z" fill="#070B12" fill-opacity="0.78"/>
+              </svg>
+            </span>
+            <div class="kaos-restricted__copy">
+              <span class="kaos-restricted__title">ACCESS RESTRICTED</span>
+              <span class="kaos-restricted__code-row">
+                <span class="kaos-restricted__dot" aria-hidden="true"></span>
+                <span class="kaos-restricted__code">EXPLOIT GUARD</span>
+              </span>
+            </div>
+          </div>
+          <div class="kaos-restricted__signal" aria-hidden="true">
+            <span class="kaos-signal-bar"></span>
+            <span class="kaos-signal-bar"></span>
+            <span class="kaos-signal-bar"></span>
+            <span class="kaos-signal-line"></span>
+          </div>
+        </div>
       </div>
 
-      <!-- ACCESS RESTRICTED badge with Exploit Skull -->
-      <div class="kaos-restricted" role="status" aria-label="Access Restricted — Exploit Guard">
-        <span class="kaos-exploit-skull" id="kaos-exploit-skull" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M16 2.5C9.4 2.5 4.5 7.2 4.5 13.7C4.5 17.5 6.4 20.6 9.2 22.4V26.4C9.2 27.5 10.1 28.4 11.2 28.4H20.8C21.9 28.4 22.8 27.5 22.8 26.4V22.4C25.6 20.6 27.5 17.5 27.5 13.7C27.5 7.2 22.6 2.5 16 2.5Z" fill="#FEDD02"/>
-            <path d="M9.1 13.2L14.2 14.5L13.1 18.2H9.6L9.1 13.2Z" fill="#070B12"/>
-            <path d="M22.9 13.2L17.8 14.5L18.9 18.2H22.4L22.9 13.2Z" fill="#070B12"/>
-            <path d="M16 17.6L14.4 20.8H17.6L16 17.6Z" fill="#070B12"/>
-            <rect x="12.1" y="23.6" width="1.7" height="4.8" fill="#070B12"/>
-            <rect x="15.15" y="23.6" width="1.7" height="4.8" fill="#070B12"/>
-            <rect x="18.2" y="23.6" width="1.7" height="4.8" fill="#070B12"/>
-            <path d="M13 6.2H19L17.8 8H14.2L13 6.2Z" fill="#070B12" fill-opacity="0.78"/>
-          </svg>
-        </span>
-        <span class="kaos-restricted__text">
-          <span>ACCESS RESTRICTED</span>
-          <span class="kaos-restricted__divider" aria-hidden="true"></span>
-          <span class="kaos-restricted__code">EXPLOIT GUARD</span>
-        </span>
+      <!-- Synchronized Architectural Rail Divider -->
+      <div class="kaos-gate__rail" aria-hidden="true">
+        <span class="kaos-gate__rail-pulse" id="kaos-gate-rail-pulse"></span>
       </div>
 
-      <!-- Real Google Authentication + Request Access Panel -->
+      <!-- Authentication Actions Area -->
       <div class="kaos-auth-panel">
         <div class="kaos-denied-box" id="kaos-denied-box" hidden role="alert">
           <div class="kaos-denied-box__head">
@@ -128,146 +141,530 @@
           </div>
           <span class="kaos-denied-box__email" id="kaos-denied-email">—</span>
           <p class="kaos-denied-box__msg" id="kaos-denied-msg">Conta Google não autorizada.</p>
-          <button type="button" class="kaos-request-btn" id="kaos-denied-request-btn">
+          <button type="button" class="kaos-request-btn kaos-request-btn--inline" id="kaos-denied-request-btn">
             <span class="kaos-request-btn__icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
-                <circle cx="7.5" cy="10" r="3.5"/>
-                <path d="M11 10h7M15.5 10v2.5M18 10v2"/>
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="7.2" cy="10" r="3.4"/>
+                <path d="M10.8 10h7M15 10v2.6M17.8 10v2"/>
               </svg>
             </span>
-            <span>Request Access</span>
+            <span class="kaos-request-btn__label">REQUEST ACCESS</span>
           </button>
         </div>
 
-        <button type="button" class="kaos-google-btn" id="kaos-google-auth">
-          <span class="kaos-google-btn__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18A10.99 10.99 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-            </svg>
-          </span>
-          <span class="kaos-google-btn__label">Sign in with Google</span>
-          <span class="kaos-google-btn__arrow" aria-hidden="true">&rarr;</span>
-        </button>
+        <div class="kaos-auth-actions" id="kaos-auth-actions">
+          <!-- Primary: SIGN IN WITH GOOGLE (Exploit Dark Graphite + Subtle Yellow Border) -->
+          <button type="button" class="kaos-google-btn" id="kaos-google-auth">
+            <span class="kaos-btn-sheen" aria-hidden="true"></span>
+            <span class="kaos-btn-pulse" aria-hidden="true"></span>
+            <span class="kaos-google-btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18A10.99 10.99 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+            </span>
+            <span class="kaos-google-btn__label">Sign in with Google</span>
+            <span class="kaos-google-btn__arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 8h10M9.5 4.2L13.3 8l-3.8 3.8"/>
+              </svg>
+            </span>
+          </button>
 
-        <button type="button" class="kaos-request-btn" id="kaos-request-access-btn">
-          <span class="kaos-request-btn__icon" aria-hidden="true">
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="7.5" cy="10" r="3.5"/>
-              <path d="M11 10h7M15.5 10v2.5M18 10v2"/>
-            </svg>
-          </span>
-          <span>Request Access</span>
-        </button>
-
-        <div class="kaos-auth-meta">
-          <span class="kaos-auth-meta__badge" id="kaos-auth-provider-state">Google OAuth 2.0 · Acesso Privado</span>
+          <!-- Secondary: REQUEST ACCESS (KAOS Yellow + Crisp Black Exploit Finish) -->
+          <button type="button" class="kaos-request-btn" id="kaos-request-access-btn">
+            <span class="kaos-btn-sheen kaos-btn-sheen--dark" aria-hidden="true"></span>
+            <span class="kaos-btn-pulse kaos-btn-pulse--dark" aria-hidden="true"></span>
+            <span class="kaos-request-btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="7" cy="10" r="3.4"/>
+                <path d="M10.6 10h7.2M15 10v2.6M17.8 10v2"/>
+              </svg>
+            </span>
+            <span class="kaos-request-btn__label">Request Access</span>
+            <span class="kaos-request-btn__arrow" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 11.5l7-7M6 4.5h5.5V10"/>
+              </svg>
+            </span>
+          </button>
         </div>
 
-        <p class="kaos-auth-status" id="kaos-auth-status" role="status" aria-live="polite"></p>
+        <div class="kaos-auth-footer-row">
+          <span class="kaos-auth-meta__badge" id="kaos-auth-provider-state">Google OAuth 2.0 · Acesso Privado</span>
+          <p class="kaos-auth-status" id="kaos-auth-status" role="status" aria-live="polite"></p>
+        </div>
       </div>
     </section>
 
-    <!-- Authenticated Internal KAOS HUB Control Panel + Access Management -->
-    <section class="kaos-workspace" id="kaos-workspace" hidden aria-labelledby="kaos-ws-heading">
-      <div class="kaos-gate__accent" aria-hidden="true"></div>
+    <!-- ================================================================
+         PRIVATE ECOSYSTEM — PREMIUM USER CRM WORKSPACE
+         ================================================================ -->
+    <section class="kaos-crm-shell" id="kaos-workspace" hidden aria-labelledby="kaos-ws-heading">
+      <!-- Mobile Sidebar Backdrop -->
+      <div class="kaos-crm-scrim" id="kaos-crm-scrim" hidden></div>
 
-      <div class="kaos-ws-header">
-        <div class="kaos-ws-brand">
-          <img src="/assets/kaos-mark.png" alt="KAOS HUB" width="44" height="44">
-          <div>
-            <span class="kaos-ws-clearance" id="kaos-ws-clearance">CLEARANCE GRANTED · PAINEL INTERNO KAOS HUB</span>
-            <h2 class="kaos-ws-title" id="kaos-ws-heading">Central Privada do Ecossistema</h2>
+      <!-- Institutional Top Header -->
+      <header class="kaos-crm-header">
+        <div class="kaos-crm-header__left">
+          <button type="button" class="kaos-icon-btn" id="kaos-sidebar-toggle" aria-label="Alternar menu lateral" aria-expanded="true">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M3.5 5.5h13M3.5 10h9.5M3.5 14.5h13"/>
+            </svg>
+          </button>
+
+          <div class="kaos-crm-brand">
+            <img src="/assets/kaos-mark.png" alt="KAOS HUB" class="kaos-crm-brand__mark" width="36" height="36">
+            <div class="kaos-crm-brand__text">
+              <div class="kaos-crm-brand__row">
+                <span class="kaos-crm-brand__name">KAOS HUB</span>
+                <span class="kaos-crm-brand__sep" aria-hidden="true">/</span>
+                <span class="kaos-crm-brand__tag">PRIVATE ECOSYSTEM</span>
+              </div>
+              <span class="kaos-crm-brand__sub" id="kaos-ws-clearance">USER CRM · NEON RBAC</span>
+            </div>
           </div>
         </div>
 
-        <div class="kaos-ws-operator">
-          <div class="kaos-ws-operator__meta">
-            <span class="kaos-ws-operator__name">
-              <span id="kaos-ws-name">Operador KAOS</span>
-              <span class="kaos-role-pill" id="kaos-ws-role-pill" data-role="OWNER">OWNER</span>
-            </span>
-            <span class="kaos-ws-operator__email" id="kaos-ws-email">—</span>
+        <div class="kaos-crm-header__right">
+          <span class="kaos-crm-live" title="Conectado ao Neon PostgreSQL">
+            <span class="kaos-crm-live__dot" aria-hidden="true"></span>
+            <span class="kaos-crm-live__text">NEON SYNC</span>
+          </span>
+
+          <button type="button" class="kaos-icon-btn" id="kaos-refresh-access" aria-label="Atualizar dados do CRM" title="Atualizar dados">
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16.5 10a6.5 6.5 0 1 1-1.6-4.3"/>
+              <path d="M16.5 3.8v3.4h-3.4"/>
+            </svg>
+          </button>
+
+          <!-- Notifications Trigger & Popover -->
+          <div class="kaos-popover-wrap" id="kaos-notif-wrap">
+            <button type="button" class="kaos-icon-btn kaos-notif-btn" id="kaos-notif-btn" title="Notificações" aria-haspopup="true" aria-expanded="false">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3.2a4.5 4.5 0 0 1 4.5 4.5v2.8l1.3 2.1H4.2l1.3-2.1V7.7A4.5 4.5 0 0 1 10 3.2z"/>
+                <path d="M8.3 15.6a1.9 1.9 0 0 0 3.4 0"/>
+              </svg>
+              <span class="sr-only">Notificações</span>
+              <span class="kaos-notif-badge" id="kaos-notif-badge" hidden>0</span>
+            </button>
+
+            <div class="kaos-dropdown kaos-dropdown--notif" id="kaos-notif-popover" hidden role="region" aria-label="Central de notificações">
+              <div class="kaos-dropdown__head">
+                <span class="kaos-dropdown__title">Notificações</span>
+                <span class="kaos-dropdown__meta" id="kaos-notif-summary">0 pendentes</span>
+              </div>
+              <div class="kaos-notif-list" id="kaos-notif-list"></div>
+            </div>
           </div>
-          <button type="button" class="kaos-signout-btn" id="kaos-ws-signout">Sair</button>
+
+          <!-- Authenticated Account Trigger & Popover -->
+          <div class="kaos-popover-wrap" id="kaos-account-wrap">
+            <button type="button" class="kaos-account-btn" id="kaos-account-btn" aria-haspopup="true" aria-expanded="false">
+              <span class="kaos-avatar kaos-avatar--sm" id="kaos-ws-avatar-wrap">
+                <img id="kaos-ws-avatar" alt="" referrerpolicy="no-referrer" hidden>
+                <span class="kaos-avatar__initials" id="kaos-ws-initials">KH</span>
+              </span>
+              <span class="kaos-account-btn__meta">
+                <span class="kaos-account-btn__name" id="kaos-ws-name">Operador KAOS</span>
+                <span class="kaos-hierarchy-badge" id="kaos-ws-role-pill" data-hierarchy="ADM">ADM</span>
+              </span>
+              <svg class="kaos-account-btn__chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 6.2L8 9.8l3.5-3.6"/>
+              </svg>
+            </button>
+
+            <div class="kaos-dropdown kaos-dropdown--account" id="kaos-account-popover" hidden role="menu">
+              <div class="kaos-account-card">
+                <span class="kaos-avatar kaos-avatar--md" id="kaos-menu-avatar-wrap">
+                  <img id="kaos-menu-avatar" alt="" referrerpolicy="no-referrer" hidden>
+                  <span class="kaos-avatar__initials" id="kaos-menu-initials">KH</span>
+                </span>
+                <div class="kaos-account-card__info">
+                  <strong id="kaos-menu-name">Operador KAOS</strong>
+                  <span id="kaos-ws-email">—</span>
+                  <div class="kaos-account-card__badges">
+                    <span class="kaos-hierarchy-badge" id="kaos-menu-hierarchy" data-hierarchy="ADM">ADM</span>
+                    <span class="kaos-status-pill" data-status="ACTIVE">ATIVO</span>
+                  </div>
+                </div>
+              </div>
+              <div class="kaos-dropdown__divider"></div>
+              <div class="kaos-account-meta-row">
+                <span>Autenticação</span>
+                <strong>Google OAuth 2.0</strong>
+              </div>
+              <div class="kaos-account-meta-row">
+                <span>Último acesso</span>
+                <strong id="kaos-menu-last-login">Agora</strong>
+              </div>
+              <div class="kaos-dropdown__divider"></div>
+              <button type="button" class="kaos-dropdown-action kaos-dropdown-action--danger" id="kaos-ws-signout" role="menuitem">
+                <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 3.5H4.2A1.7 1.7 0 0 0 2.5 5.2v7.6a1.7 1.7 0 0 0 1.7 1.7H7"/>
+                  <path d="M11.5 12.2L15 9l-3.5-3.2M14.8 9H6.8"/>
+                </svg>
+                <span>Encerrar sessão</span>
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div class="kaos-ws-tabs" id="kaos-ws-tabs" hidden>
-        <button type="button" class="kaos-ws-tab is-active" id="kaos-tab-access">
-          <span>Gestão de Acessos</span>
-          <span class="kaos-ws-tab__count" id="kaos-pending-count" hidden>0</span>
-        </button>
-        <button type="button" class="kaos-ws-tab" id="kaos-tab-ecosystem">Ecossistema KAOS</button>
-        <button type="button" class="kaos-btn-ghost" id="kaos-refresh-access" style="margin-left:auto;">Atualizar</button>
-      </div>
+      <!-- Workspace Body: Collapsible Sidebar + Dynamic CRM Stage -->
+      <div class="kaos-crm-body">
+        <aside class="kaos-crm-sidebar" id="kaos-crm-sidebar" aria-label="Navegação do CRM">
+          <div class="kaos-crm-sidebar__group">
+            <span class="kaos-crm-sidebar__label">CRM DE USUÁRIOS</span>
 
-      <!-- Tab 1: OWNER / ADMIN Access Management Panel -->
-      <div id="kaos-panel-access" class="kaos-panel-access" hidden>
-        <div class="kaos-access-kpis">
-          <div class="kaos-kpi">
-            <span class="kaos-kpi__label">Usuários Ativos</span>
-            <span class="kaos-kpi__value" id="kaos-kpi-active">0</span>
+            <nav class="kaos-crm-nav" id="kaos-crm-nav">
+              <button type="button" class="kaos-nav-item is-active" data-section="overview" data-tooltip="Visão Geral">
+                <span class="kaos-nav-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+                    <rect x="2.8" y="2.8" width="6" height="6.8" rx="1.4"/>
+                    <rect x="11.2" y="2.8" width="6" height="4.4" rx="1.4"/>
+                    <rect x="2.8" y="12" width="6" height="5.2" rx="1.4"/>
+                    <rect x="11.2" y="9.6" width="6" height="7.6" rx="1.4"/>
+                  </svg>
+                </span>
+                <span class="kaos-nav-item__text">Visão Geral</span>
+              </button>
+
+              <button type="button" class="kaos-nav-item" data-section="users" data-tooltip="Usuários">
+                <span class="kaos-nav-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8" cy="6.8" r="3.1"/>
+                    <path d="M2.6 16.4c.5-2.7 2.6-4.3 5.4-4.3s4.9 1.6 5.4 4.3"/>
+                    <circle cx="14.5" cy="7.6" r="2.1"/>
+                    <path d="M14.8 12.1c1.7.3 2.9 1.5 3.2 3.3"/>
+                  </svg>
+                </span>
+                <span class="kaos-nav-item__text">Usuários</span>
+                <span class="kaos-nav-item__pill" id="kaos-nav-users-count">0</span>
+              </button>
+
+              <button type="button" class="kaos-nav-item" data-section="requests" data-tooltip="Solicitações">
+                <span class="kaos-nav-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3.5" width="14" height="13" rx="2.2"/>
+                    <path d="M3.6 6.2l6.4 4.6 6.4-4.6"/>
+                  </svg>
+                </span>
+                <span class="kaos-nav-item__text">Solicitações</span>
+                <span class="kaos-nav-item__badge" id="kaos-pending-count" hidden>0</span>
+              </button>
+
+              <button type="button" class="kaos-nav-item" data-section="audit" data-tooltip="Auditoria">
+                <span class="kaos-nav-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 2.6l6.2 2.4v4.7c0 4-2.6 6.8-6.2 7.9-3.6-1.1-6.2-3.9-6.2-7.9V5L10 2.6z"/>
+                    <path d="M7.4 10.1l1.8 1.8 3.6-3.8"/>
+                  </svg>
+                </span>
+                <span class="kaos-nav-item__text">Auditoria</span>
+              </button>
+            </nav>
           </div>
-          <div class="kaos-kpi">
-            <span class="kaos-kpi__label">Owners</span>
-            <span class="kaos-kpi__value" id="kaos-kpi-owners">0</span>
+
+          <div class="kaos-crm-sidebar__footer">
+            <div class="kaos-sidebar-meta">
+              <span class="kaos-sidebar-meta__code">KAOS CRM · V3.2</span>
+              <span class="kaos-sidebar-meta__sub">Zero Trust · Neon DB</span>
+            </div>
           </div>
-          <div class="kaos-kpi">
-            <span class="kaos-kpi__label">Pendentes</span>
-            <span class="kaos-kpi__value" id="kaos-kpi-pending">0</span>
+        </aside>
+
+        <!-- Main CRM Content Viewport -->
+        <div class="kaos-crm-content" id="kaos-crm-content">
+          <!-- Admin View Container -->
+          <div id="kaos-crm-admin-views">
+            <!-- SECTION 1: VISÃO GERAL -->
+            <section class="kaos-crm-view is-active" id="kaos-view-overview" data-view="overview" aria-labelledby="kaos-ws-heading">
+              <div class="kaos-view-header">
+                <div>
+                  <span class="kaos-view-kicker">CENTRAL PRIVADA · VISÃO EXECUTIVA</span>
+                  <h2 class="kaos-view-title" id="kaos-ws-heading">CRM de Acessos &amp; Identidades</h2>
+                </div>
+                <div class="kaos-view-actions">
+                  <button type="button" class="kaos-btn-primary" id="kaos-open-grant-btn">
+                    <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                      <path d="M9 3.5v11M3.5 9h11"/>
+                    </svg>
+                    <span>Conceder acesso</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Real Neon KPI Cards -->
+              <div class="kaos-kpi-grid">
+                <article class="kaos-kpi-card kaos-kpi-card--yellow">
+                  <div class="kaos-kpi-card__head">
+                    <span class="kaos-kpi-card__label">Usuários Ativos</span>
+                    <span class="kaos-kpi-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="6.8" r="3.2"/><path d="M4 16.5c.8-3 3-4.6 6-4.6s5.2 1.6 6 4.6"/></svg>
+                    </span>
+                  </div>
+                  <div class="kaos-kpi-card__value" id="kaos-kpi-active">0</div>
+                  <span class="kaos-kpi-card__sub" id="kaos-kpi-active-sub">0 revogados no histórico</span>
+                </article>
+
+                <article class="kaos-kpi-card kaos-kpi-card--amber">
+                  <div class="kaos-kpi-card__head">
+                    <span class="kaos-kpi-card__label">Solicitações Pendentes</span>
+                    <span class="kaos-kpi-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3.5 6.5l6.5 4.5 6.5-4.5"/></svg>
+                    </span>
+                  </div>
+                  <div class="kaos-kpi-card__value" id="kaos-kpi-pending">0</div>
+                  <span class="kaos-kpi-card__sub" id="kaos-kpi-pending-sub">Aguardando análise</span>
+                </article>
+
+                <article class="kaos-kpi-card kaos-kpi-card--blue">
+                  <div class="kaos-kpi-card__head">
+                    <span class="kaos-kpi-card__label">Hierarquia ADM</span>
+                    <span class="kaos-kpi-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2.8l6 2.3v4.8c0 3.7-2.5 6.4-6 7.5-3.5-1.1-6-3.8-6-7.5V5.1l6-2.3z"/></svg>
+                    </span>
+                  </div>
+                  <div class="kaos-kpi-card__value" id="kaos-kpi-owners">0</div>
+                  <span class="kaos-kpi-card__sub" id="kaos-kpi-hierarchies-sub">0 Colaboradores · 0 Convidados</span>
+                </article>
+
+                <article class="kaos-kpi-card kaos-kpi-card--slate">
+                  <div class="kaos-kpi-card__head">
+                    <span class="kaos-kpi-card__label">Eventos de Auditoria</span>
+                    <span class="kaos-kpi-card__icon" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5h12M4 10h12M4 14.5h8"/></svg>
+                    </span>
+                  </div>
+                  <div class="kaos-kpi-card__value" id="kaos-kpi-audit">0</div>
+                  <span class="kaos-kpi-card__sub">Registros imutáveis Neon</span>
+                </article>
+              </div>
+
+              <!-- Hierarchy Distribution Bar -->
+              <section class="kaos-panel-card" aria-label="Distribuição de hierarquias">
+                <div class="kaos-panel-card__head">
+                  <div>
+                    <h3 class="kaos-panel-card__title">Distribuição por Hierarquia Oficial</h3>
+                    <span class="kaos-panel-card__sub">Contas ativas autorizadas no ecossistema privado</span>
+                  </div>
+                  <div class="kaos-legend-row">
+                    <span class="kaos-legend-item"><span class="kaos-hierarchy-badge" data-hierarchy="ADM">ADM</span> <strong id="kaos-dist-adm">0</strong></span>
+                    <span class="kaos-legend-item"><span class="kaos-hierarchy-badge" data-hierarchy="COLABORADOR">COLABORADOR</span> <strong id="kaos-dist-colab">0</strong></span>
+                    <span class="kaos-legend-item"><span class="kaos-hierarchy-badge" data-hierarchy="CONVIDADO">CONVIDADO</span> <strong id="kaos-dist-guest">0</strong></span>
+                  </div>
+                </div>
+                <div class="kaos-dist-bar" aria-hidden="true">
+                  <span class="kaos-dist-bar__seg kaos-dist-bar__seg--adm" id="kaos-bar-adm" style="width:0%"></span>
+                  <span class="kaos-dist-bar__seg kaos-dist-bar__seg--colab" id="kaos-bar-colab" style="width:0%"></span>
+                  <span class="kaos-dist-bar__seg kaos-dist-bar__seg--guest" id="kaos-bar-guest" style="width:0%"></span>
+                </div>
+              </section>
+
+              <!-- Two-Column Executive Overview: Pending Requests + Recent Audit -->
+              <div class="kaos-overview-grid">
+                <section class="kaos-panel-card" aria-label="Fila de solicitações pendentes">
+                  <div class="kaos-panel-card__head">
+                    <div>
+                      <h3 class="kaos-panel-card__title">Fila de Aprovação</h3>
+                      <span class="kaos-panel-card__sub">Solicitações recentes de Request Access</span>
+                    </div>
+                    <button type="button" class="kaos-link-btn" data-jump-section="requests">Ver todas &rarr;</button>
+                  </div>
+                  <div class="kaos-compact-list" id="kaos-overview-requests"></div>
+                </section>
+
+                <section class="kaos-panel-card" aria-label="Atividade administrativa recente">
+                  <div class="kaos-panel-card__head">
+                    <div>
+                      <h3 class="kaos-panel-card__title">Atividade Recente</h3>
+                      <span class="kaos-panel-card__sub">Últimos eventos gravados em auditoria</span>
+                    </div>
+                    <button type="button" class="kaos-link-btn" data-jump-section="audit">Ver histórico &rarr;</button>
+                  </div>
+                  <div class="kaos-compact-list" id="kaos-overview-audit"></div>
+                </section>
+              </div>
+            </section>
+
+            <!-- SECTION 2: USUÁRIOS (CRM DATA TABLE) -->
+            <section class="kaos-crm-view" id="kaos-view-users" data-view="users" hidden aria-labelledby="kaos-users-heading">
+              <div class="kaos-view-header">
+                <div>
+                  <span class="kaos-view-kicker">DIRETÓRIO DE IDENTIDADES · NEON DB</span>
+                  <h2 class="kaos-view-title" id="kaos-users-heading">Usuários &amp; Hierarquias</h2>
+                </div>
+                <div class="kaos-view-actions">
+                  <button type="button" class="kaos-btn-primary" id="kaos-open-grant-btn-2">
+                    <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                      <path d="M9 3.5v11M3.5 9h11"/>
+                    </svg>
+                    <span>Novo acesso</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Search + Hierarchy & Status Filters -->
+              <div class="kaos-toolbar">
+                <label class="kaos-search-box">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="9" cy="9" r="5.5"/>
+                    <path d="M13.2 13.2L17 17"/>
+                  </svg>
+                  <input type="search" id="kaos-users-search" placeholder="Pesquisar por nome ou e-mail Google..." aria-label="Pesquisar usuários">
+                </label>
+
+                <div class="kaos-filter-pills" id="kaos-users-hierarchy-filter" role="group" aria-label="Filtrar por hierarquia">
+                  <button type="button" class="kaos-filter-pill is-active" data-filter-hierarchy="ALL">Todos</button>
+                  <button type="button" class="kaos-filter-pill" data-filter-hierarchy="ADM">ADM</button>
+                  <button type="button" class="kaos-filter-pill" data-filter-hierarchy="COLABORADOR">Colaborador</button>
+                  <button type="button" class="kaos-filter-pill" data-filter-hierarchy="CONVIDADO">Convidado</button>
+                </div>
+
+                <select class="kaos-select kaos-select--compact" id="kaos-users-status-filter" aria-label="Filtrar por status">
+                  <option value="ALL">Todos os status</option>
+                  <option value="ACTIVE">Ativos</option>
+                  <option value="REVOKED">Revogados</option>
+                </select>
+              </div>
+
+              <!-- CRM Data Table -->
+              <div class="kaos-table-card">
+                <div class="kaos-table-wrap">
+                  <table class="kaos-crm-table">
+                    <thead>
+                      <tr>
+                        <th>Usuário</th>
+                        <th>Hierarquia</th>
+                        <th>Status</th>
+                        <th>Último Login</th>
+                        <th class="kaos-th-right">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody id="kaos-users-list"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- SECTION 3: SOLICITAÇÕES (REQUEST ACCESS INBOX) -->
+            <section class="kaos-crm-view" id="kaos-view-requests" data-view="requests" hidden aria-labelledby="kaos-requests-heading">
+              <div class="kaos-view-header">
+                <div>
+                  <span class="kaos-view-kicker">TRIAGEM DE ACESSO · REQUEST ACCESS</span>
+                  <h2 class="kaos-view-title" id="kaos-requests-heading">Solicitações de Entrada</h2>
+                </div>
+              </div>
+
+              <div class="kaos-toolbar">
+                <label class="kaos-search-box">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="9" cy="9" r="5.5"/>
+                    <path d="M13.2 13.2L17 17"/>
+                  </svg>
+                  <input type="search" id="kaos-requests-search" placeholder="Filtrar por solicitante, e-mail ou motivo..." aria-label="Pesquisar solicitações">
+                </label>
+
+                <div class="kaos-filter-pills" id="kaos-requests-status-filter" role="group" aria-label="Filtrar solicitações por status">
+                  <button type="button" class="kaos-filter-pill is-active" data-filter-req="ALL">Todas</button>
+                  <button type="button" class="kaos-filter-pill" data-filter-req="PENDING">Pendentes</button>
+                  <button type="button" class="kaos-filter-pill" data-filter-req="APPROVED">Aprovadas</button>
+                  <button type="button" class="kaos-filter-pill" data-filter-req="REJECTED">Recusadas</button>
+                </div>
+              </div>
+
+              <div class="kaos-requests-grid" id="kaos-requests-list"></div>
+            </section>
+
+            <!-- SECTION 4: AUDITORIA (ADMINISTRATIVE TIMELINE) -->
+            <section class="kaos-crm-view" id="kaos-view-audit" data-view="audit" hidden aria-labelledby="kaos-audit-heading">
+              <div class="kaos-view-header">
+                <div>
+                  <span class="kaos-view-kicker">RASTREABILIDADE · NEON AUDIT LOG</span>
+                  <h2 class="kaos-view-title" id="kaos-audit-heading">Histórico Administrativo</h2>
+                </div>
+              </div>
+
+              <div class="kaos-toolbar">
+                <label class="kaos-search-box">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="9" cy="9" r="5.5"/>
+                    <path d="M13.2 13.2L17 17"/>
+                  </svg>
+                  <input type="search" id="kaos-audit-search" placeholder="Buscar por ator, alvo ou ação..." aria-label="Pesquisar auditoria">
+                </label>
+
+                <select class="kaos-select kaos-select--compact" id="kaos-audit-action-filter" aria-label="Filtrar por tipo de ação">
+                  <option value="ALL">Todos os eventos</option>
+                  <option value="USER_GRANTED">Acesso concedido</option>
+                  <option value="USER_ROLE_UPDATED">Hierarquia alterada</option>
+                  <option value="USER_REVOKED">Acesso revogado</option>
+                  <option value="USER_REACTIVATED">Acesso reativado</option>
+                  <option value="REQUEST_SUBMITTED">Solicitação enviada</option>
+                  <option value="REQUEST_APPROVED">Solicitação aprovada</option>
+                  <option value="REQUEST_REJECTED">Solicitação recusada</option>
+                </select>
+              </div>
+
+              <div class="kaos-table-card">
+                <div class="kaos-table-wrap">
+                  <table class="kaos-crm-table kaos-crm-table--audit">
+                    <thead>
+                      <tr>
+                        <th>Evento</th>
+                        <th>Responsável</th>
+                        <th>Alvo</th>
+                        <th>Detalhes</th>
+                        <th class="kaos-th-right">Data / Hora</th>
+                      </tr>
+                    </thead>
+                    <tbody id="kaos-audit-list"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
           </div>
-          <div class="kaos-kpi">
-            <span class="kaos-kpi__label">Eventos Auditoria</span>
-            <span class="kaos-kpi__value" id="kaos-kpi-audit">0</span>
-          </div>
+
+          <!-- Non-Admin Authenticated Member Profile View (COLABORADOR / CONVIDADO) -->
+          <section class="kaos-member-view" id="kaos-member-view" hidden aria-labelledby="kaos-member-heading">
+            <div class="kaos-panel-card kaos-member-card">
+              <div class="kaos-member-card__head">
+                <span class="kaos-avatar kaos-avatar--lg" id="kaos-member-avatar-wrap">
+                  <img id="kaos-member-avatar" alt="" referrerpolicy="no-referrer" hidden>
+                  <span class="kaos-avatar__initials" id="kaos-member-initials">KH</span>
+                </span>
+                <div>
+                  <span class="kaos-view-kicker">ACESSO VERIFICADO · PRIVATE ECOSYSTEM</span>
+                  <h2 class="kaos-view-title" id="kaos-member-heading">Perfil Autenticado</h2>
+                  <p class="kaos-member-card__email" id="kaos-member-email">—</p>
+                </div>
+              </div>
+              <div class="kaos-member-meta-grid">
+                <div class="kaos-member-stat">
+                  <span>Hierarquia</span>
+                  <span class="kaos-hierarchy-badge" id="kaos-member-hierarchy" data-hierarchy="COLABORADOR">COLABORADOR</span>
+                </div>
+                <div class="kaos-member-stat">
+                  <span>Status da Conta</span>
+                  <span class="kaos-status-pill" data-status="ACTIVE">ATIVO</span>
+                </div>
+                <div class="kaos-member-stat">
+                  <span>Provedor</span>
+                  <strong>Google OAuth 2.0</strong>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
-
-        <section class="kaos-access-section" aria-label="Conceder acesso direto">
-          <h3 class="kaos-access-section__title">Conceder Acesso Direto</h3>
-          <form class="kaos-grant-row" id="kaos-grant-form">
-            <input type="email" class="kaos-input" id="kaos-grant-email" placeholder="email@gmail.com" aria-label="E-mail Google a autorizar" required>
-            <input type="text" class="kaos-input" id="kaos-grant-name" placeholder="Nome (opcional)" aria-label="Nome do operador">
-            <select class="kaos-select" id="kaos-grant-role" aria-label="Papel de acesso">
-              <option value="OPERATOR">OPERATOR</option>
-              <option value="ADMIN">ADMIN</option>
-            </select>
-            <button type="submit" class="kaos-btn-primary">Liberar acesso</button>
-          </form>
-          <p class="kaos-auth-status" id="kaos-grant-status" role="status" aria-live="polite" style="text-align:left;"></p>
-        </section>
-
-        <section class="kaos-access-section" aria-label="Solicitações de acesso">
-          <h3 class="kaos-access-section__title">Solicitações de Acesso (Request Access)</h3>
-          <div class="kaos-access-list" id="kaos-requests-list"></div>
-        </section>
-
-        <section class="kaos-access-section" aria-label="Usuários autorizados">
-          <h3 class="kaos-access-section__title">Usuários &amp; Permissões</h3>
-          <div class="kaos-access-list" id="kaos-users-list"></div>
-        </section>
-
-        <section class="kaos-access-section" aria-label="Auditoria recente">
-          <h3 class="kaos-access-section__title">Auditoria Recente</h3>
-          <div class="kaos-access-list" id="kaos-audit-list"></div>
-        </section>
-      </div>
-
-      <!-- Tab 2: Ecosystem Modules Overview -->
-      <div id="kaos-panel-ecosystem" class="kaos-panel-ecosystem">
-        <div class="kaos-ws-grid" id="kaos-ws-modules"></div>
-      </div>
-
-      <div class="kaos-ws-foot">
-        <span>AUTH // GOOGLE OAUTH 2.0 · NEON POSTGRESQL RBAC</span>
-        <span>KAOS HUB · ACCESS CONTROL V3.1</span>
       </div>
     </section>
   </main>
 
-  <!-- Native Accessible Request Access Modal -->
+  <!-- Native Accessible Request Access Modal (Public) -->
   <dialog class="kaos-dialog" id="kaos-request-dialog" aria-labelledby="kaos-dialog-title">
     <div class="kaos-dialog__body">
       <div class="kaos-dialog__head">
@@ -288,7 +685,7 @@
           <input type="email" class="kaos-input" id="kaos-req-email" name="email" required maxlength="254" autocomplete="email" placeholder="seuemail@gmail.com">
         </div>
         <div class="kaos-field">
-          <label for="kaos-req-reason">Motivo / Projeto (opcional)</label>
+          <label for="kaos-req-reason">Motivo / Contexto (opcional)</label>
           <textarea class="kaos-textarea" id="kaos-req-reason" name="reason" maxlength="500" placeholder="Informe brevemente seu vínculo ou finalidade de acesso."></textarea>
         </div>
         <p class="kaos-auth-status" id="kaos-req-status" role="status" aria-live="polite" style="text-align:left;"></p>
@@ -300,9 +697,78 @@
     </div>
   </dialog>
 
-  <footer class="kaos-bottombar">
+  <!-- Native Accessible Grant Direct Access Modal (Private CRM) -->
+  <dialog class="kaos-dialog" id="kaos-grant-dialog" aria-labelledby="kaos-grant-dialog-title">
+    <div class="kaos-dialog__body">
+      <div class="kaos-dialog__head">
+        <div>
+          <span class="kaos-dialog__kicker">CRM DE USUÁRIOS · LIBERAÇÃO DIRETA</span>
+          <h2 class="kaos-dialog__title" id="kaos-grant-dialog-title">Conceder Acesso</h2>
+        </div>
+        <button type="button" class="kaos-dialog__close" id="kaos-grant-close" aria-label="Fechar janela">&times;</button>
+      </div>
+
+      <form class="kaos-form" id="kaos-grant-form">
+        <div class="kaos-field">
+          <label for="kaos-grant-email">E-mail Google</label>
+          <input type="email" class="kaos-input" id="kaos-grant-email" placeholder="usuario@gmail.com" required>
+        </div>
+        <div class="kaos-field">
+          <label for="kaos-grant-name">Nome (opcional)</label>
+          <input type="text" class="kaos-input" id="kaos-grant-name" placeholder="Nome completo">
+        </div>
+        <div class="kaos-field">
+          <label for="kaos-grant-role">Hierarquia Oficial</label>
+          <select class="kaos-select" id="kaos-grant-role">
+            <option value="COLABORADOR">COLABORADOR (Acesso operacional)</option>
+            <option value="CONVIDADO">CONVIDADO (Acesso convidado)</option>
+          </select>
+        </div>
+        <p class="kaos-auth-status" id="kaos-grant-status" role="status" aria-live="polite" style="text-align:left;"></p>
+        <div class="kaos-dialog__actions">
+          <button type="button" class="kaos-btn-ghost" id="kaos-grant-cancel">Cancelar</button>
+          <button type="submit" class="kaos-btn-primary" id="kaos-grant-submit">Liberar acesso</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Native Accessible Confirmation Modal (Private CRM Destructive / Status Actions) -->
+  <dialog class="kaos-dialog kaos-dialog--sm" id="kaos-confirm-dialog" aria-labelledby="kaos-confirm-title">
+    <div class="kaos-dialog__body">
+      <div class="kaos-dialog__head">
+        <div>
+          <span class="kaos-dialog__kicker" id="kaos-confirm-kicker">CONFIRMAÇÃO ADMINISTRATIVA</span>
+          <h2 class="kaos-dialog__title" id="kaos-confirm-title">Confirmar ação</h2>
+        </div>
+        <button type="button" class="kaos-dialog__close" id="kaos-confirm-close" aria-label="Fechar janela">&times;</button>
+      </div>
+      <p class="kaos-confirm-desc" id="kaos-confirm-desc"></p>
+      <div class="kaos-field" id="kaos-confirm-note-wrap" hidden>
+        <label for="kaos-confirm-note">Nota administrativa (opcional)</label>
+        <input type="text" class="kaos-input" id="kaos-confirm-note" maxlength="240" placeholder="Motivo da decisão...">
+      </div>
+      <div class="kaos-dialog__actions">
+        <button type="button" class="kaos-btn-ghost" id="kaos-confirm-cancel">Cancelar</button>
+        <button type="button" class="kaos-btn-primary" id="kaos-confirm-ok">Confirmar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Live Toast Notification Stack -->
+  <div class="kaos-toast-stack" id="kaos-toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Public Bottom Telemetry Bar (includes discreet accessible motion toggle without main pause icon) -->
+  <footer class="kaos-bottombar" id="kaos-public-bottombar">
     <span>KAOS HUB &middot; INDEPENDENT TECHNOLOGY LAB</span>
-    <span class="kaos-bottombar__right">kaoshub.com.br &middot; TLS 1.3 &middot; ZERO TRUST</span>
+    <div class="kaos-bottombar__right">
+      <button type="button" class="kaos-motion-link" id="kaos-motion-toggle" title="Pausar animação da marca">
+        <span id="kaos-motion-toggle-label">MOTION: AUTO</span>
+        <span class="sr-only" id="kaos-motion-toggle-sr"> — Pausar animação</span>
+      </button>
+      <span class="kaos-bottombar__sep" aria-hidden="true">&middot;</span>
+      <span>kaoshub.com.br &middot; TLS 1.3 &middot; ZERO TRUST</span>
+    </div>
   </footer>
 
   <script src="/vendor/gsap.min.js"></script>
@@ -324,7 +790,7 @@
     setInterval(tickClock, 1000);
 
     const motion = await mountKaosMotion({ initialVariant });
-    initHubAuth();
+    initHubAuth({ motion });
 
     window.addEventListener('message', (event) => {
       if (event.origin !== window.location.origin) return;

@@ -3,21 +3,79 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/api/auth/(.*)", "destination": "/api/auth" }
+    {
+      "source": "/api/auth/status",
+      "destination": "/api/auth?__hub_route=status"
+    },
+    {
+      "source": "/api/auth/health",
+      "destination": "/api/auth?__hub_route=health"
+    },
+    {
+      "source": "/api/auth/session",
+      "destination": "/api/auth?__hub_route=session"
+    },
+    {
+      "source": "/api/auth/hub",
+      "destination": "/api/auth?__hub_route=hub"
+    },
+    {
+      "source": "/api/auth/google",
+      "destination": "/api/auth?__hub_route=google"
+    },
+    {
+      "source": "/api/auth/sign-out",
+      "destination": "/api/auth?__hub_route=sign-out"
+    },
+    {
+      "source": "/api/auth/request-access",
+      "destination": "/api/auth?__hub_route=request-access"
+    },
+    {
+      "source": "/api/auth/admin/access",
+      "destination": "/api/auth?__hub_route=admin/access"
+    },
+    {
+      "source": "/api/auth/admin/users",
+      "destination": "/api/auth?__hub_route=admin/users"
+    },
+    {
+      "source": "/api/auth/admin/requests/decide",
+      "destination": "/api/auth?__hub_route=admin/requests/decide"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
     }
-  ]
+  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": "public-build"
 }

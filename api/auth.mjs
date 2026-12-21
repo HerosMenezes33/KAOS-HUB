@@ -1,497 +1,232 @@
-// KAOS HUB — Private Google OAuth, OWNER RBAC & Access Management API
-// Backed by Neon Auth + Neon PostgreSQL (fail-closed authorization).
-import {
-  createAccessRequest,
-  decideAccessRequest,
-  ensureSchema,
-  getSql,
-  grantUserAccess,
-  listAccessControlState,
-  parseAllowedEmails,
-  resolveUserAuthorization,
-  syncOwnersFromAllowlist,
-  updateUserAccess,
-} from './db.mjs';
+import { createStore, emailKey, makePool, validEmail } from '../tools/access-db.mjs';
 
-export { parseAllowedEmails };
+const routes = new Map([
+  ['/status', ['GET']], ['/health', ['GET']], ['/session', ['GET']], ['/hub', ['GET']],
+  ['/google', ['POST']], ['/sign-out', ['POST']], ['/request-access', ['POST']],
+  ['/admin/access', ['GET']], ['/admin/users', ['POST', 'PATCH']], ['/admin/requests/decide', ['POST']],
+]);
 
-export function isEmailAllowed(email, rawAllowlist = process.env.KAOS_HUB_ALLOWED_EMAILS || '') {
-  if (!email || typeof email !== 'string') return false;
-  const normalized = email.trim().toLowerCase();
-  const allowed = parseAllowedEmails(rawAllowlist);
-  if (allowed.length === 0) return false;
-  return allowed.includes(normalized);
+function send(res, status, payload) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(payload));
 }
 
-function getAuthBaseUrl() {
-  const raw = (process.env.NEON_AUTH_BASE_URL || process.env.VITE_NEON_AUTH_URL || '').trim();
-  if (!raw || raw === 'provisioning' || !/^https?:\/\//i.test(raw)) return null;
-  return raw.replace(/\/+$/, '');
+function reject(res, status, code) {
+  return send(res, status, { ok: false, code, message: {
+    400: 'Dados inválidos.', 401: 'Autenticação Google obrigatória.', 403: 'Acesso negado.',
+    404: 'Recurso indisponível.', 409: 'Operação incompatível com o estado atual.',
+    429: 'Limite de solicitações atingido.', 503: 'Serviço temporariamente indisponível.',
+  }[status] });
 }
 
-function getRequestOrigin(req) {
-  const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost:4188').split(',')[0].trim();
-  return `${proto}://${host}`;
-}
-
-function sendJson(res, status, payload, extraHeaders = {}) {
-  const body = JSON.stringify(payload);
-  res.writeHead(status, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-    ...extraHeaders,
-  });
-  res.end(body);
-}
-
-async function readJsonBody(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') {
-    try { return JSON.parse(req.body); } catch { return {}; }
-  }
-  return await new Promise((resolve) => {
-    let raw = '';
+async function jsonBody(req) {
+  if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') return null;
+  let raw = req.body;
+  if (raw === undefined) {
+    const chunks = [];
     let size = 0;
-    req.on('data', (chunk) => {
-      size += chunk.length;
-      if (size <= 32768) raw += chunk.toString('utf8');
-    });
-    req.on('end', () => {
-      try { resolve(raw ? JSON.parse(raw) : {}); } catch { resolve({}); }
-    });
-    req.on('error', () => resolve({}));
-  });
-}
-
-function rewriteSetCookies(upstreamRes, origin) {
-  const rawCookies = typeof upstreamRes.headers.getSetCookie === 'function'
-    ? upstreamRes.headers.getSetCookie()
-    : [];
-  const isHttps = origin.startsWith('https://');
-  const isLocalhost = origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1');
-
-  return rawCookies.map((cookie) => {
-    const parts = cookie.split(';').map((p) => p.trim()).filter(Boolean);
-    const [nameValue, ...attrs] = parts;
-    const cleaned = [nameValue];
-    let hasPath = false;
-    let hasSameSite = false;
-    let hasSecure = false;
-
-    for (const attr of attrs) {
-      const lower = attr.toLowerCase();
-      if (lower.startsWith('domain=')) continue;
-      if (lower.startsWith('path=')) {
-        hasPath = true;
-        cleaned.push('Path=/');
-        continue;
-      }
-      if (lower.startsWith('samesite=')) {
-        hasSameSite = true;
-        cleaned.push('SameSite=Lax');
-        continue;
-      }
-      if (lower === 'secure') {
-        hasSecure = true;
-        if (isHttps || isLocalhost) cleaned.push('Secure');
-        continue;
-      }
-      cleaned.push(attr);
+    for await (const chunk of req) {
+      size += Buffer.byteLength(chunk);
+      if (size <= 8192) chunks.push(Buffer.from(chunk));
     }
-
-    if (!hasPath) cleaned.push('Path=/');
-    if (!hasSameSite) cleaned.push('SameSite=Lax');
-    if (!hasSecure && (isHttps || isLocalhost) && nameValue.startsWith('__Secure-')) {
-      cleaned.push('Secure');
-    }
-    return cleaned.join('; ');
-  });
-}
-
-function applyCookies(upstreamRes, res, origin) {
-  const rewritten = rewriteSetCookies(upstreamRes, origin);
-  if (rewritten.length > 0) {
-    res.setHeader('Set-Cookie', rewritten);
+    if (size > 8192) return null;
+    raw = Buffer.concat(chunks).toString('utf8');
+  }
+  try {
+    const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
+    if (Buffer.byteLength(text) > 8192) return null;
+    const body = JSON.parse(text);
+    return body && typeof body === 'object' && !Array.isArray(body) ? body : null;
+  } catch {
+    return null;
   }
 }
 
-async function fetchNeonSession(baseUrl, origin, req, verifier = '') {
-  const qs = verifier ? `?neon_auth_session_verifier=${encodeURIComponent(verifier)}` : '';
-  const upstream = await fetch(`${baseUrl}/get-session${qs}`, {
-    method: 'GET',
-    headers: {
-      Accept: 'application/json',
-      Origin: origin,
-      ...(req.headers.cookie ? { Cookie: req.headers.cookie } : {}),
-    },
-  });
-  const data = await upstream.json().catch(() => null);
-  return { upstream, data };
+const neonCookie = /^(?:(?:__Secure-|__Host-)?neon-auth\.)/;
+
+function applyCookies(upstream, res, origin) {
+  const secure = origin.startsWith('https://');
+  const cookies = [];
+  for (const header of upstream.headers.getSetCookie()) {
+    const [value, ...attrs] = header.split(';').map((part) => part.trim());
+    if (!neonCookie.test(value)) continue;
+    const retained = attrs.filter((attr) => /^(?:expires|max-age)=/i.test(attr));
+    cookies.push([value, 'Path=/', 'HttpOnly', 'SameSite=Lax', ...retained,
+      ...(secure || value.startsWith('__Secure-') || value.startsWith('__Host-') ? ['Secure'] : [])].join('; '));
+  }
+  if (cookies.length) res.setHeader('Set-Cookie', cookies);
 }
 
-function buildInternalHubPayload(user) {
-  return {
-    environment: 'KAOS HUB · PRIVATE CONTROL BASE',
-    version: 'v3.1',
-    clearance: user.role === 'OWNER' ? 'OWNER_ROOT' : user.role === 'ADMIN' ? 'ADMIN_CLEARANCE' : 'AUTHORIZED_OPERATOR',
-    operator: {
-      name: user.name || user.email,
-      email: user.email,
-      role: user.role,
-    },
-    modules: [
-      {
-        id: 'orc',
-        name: 'KAOS ORC',
-        category: 'Aplicativo',
-        status: 'Operacional (Local)',
-        summary: 'Orquestração multi-agente, governança, handoffs e carregamento seletivo de engines.',
-      },
-      {
-        id: 'engines',
-        name: 'KAOS Engines',
-        category: 'Visual · Vídeo · Research · Brand',
-        status: '4/4 Prontas',
-        summary: 'Pipelines especializados de restauração 4K, motion, pesquisa auditada e identidade visual.',
-      },
-      {
-        id: 'atlas',
-        name: 'KAOS Atlas',
-        category: 'Plataforma Pública',
-        status: 'Produção Ativa',
-        summary: 'Wiki e suíte interativa Interlude C6 operando em subdomínio dedicado independente.',
-      },
-      {
-        id: 'obsidian',
-        name: 'Obsidian KAOS',
-        category: 'Memória Institucional',
-        status: 'Cofre Privado Local',
-        summary: 'Arquitetura viva, registros de decisões, auditorias e backups verificados.',
-      },
-    ],
+export function createAuthHandler({ store, origin, baseUrl, upstreamFetch = fetch }) {
+  const app = new URL(origin);
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(app.hostname);
+  if (app.origin !== origin || (app.protocol !== 'https:' && !(local && app.protocol === 'http:'))) {
+    throw new Error('INVALID_HUB_ORIGIN');
+  }
+  const auth = baseUrl ? new URL(baseUrl) : null;
+  if (auth && (auth.protocol !== 'https:' || auth.username || auth.password || auth.search || auth.hash)) {
+    throw new Error('INVALID_NEON_AUTH_URL');
+  }
+
+  async function upstream(req, path, body) {
+    const cookie = (req.headers.cookie || '').split(';').map((value) => value.trim())
+      .filter((value) => neonCookie.test(value)).join('; ');
+    const response = await upstreamFetch(auth.href.replace(/\/+$/, '') + path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { Accept: 'application/json', Origin: origin,
+        ...(cookie ? { Cookie: cookie } : {}),
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(6000),
+    });
+    return response;
+  }
+
+  async function session(req, res, verifier) {
+    const query = new URLSearchParams({ disableCookieCache: 'true', disableRefresh: 'true' });
+    if (verifier) query.set('neon_auth_session_verifier', verifier);
+    const response = await upstream(req, '/get-session?' + query);
+    if (response.status === 401 || response.status === 403) return null;
+    if (!response.ok) throw new Error('NEON_SESSION_UNAVAILABLE');
+    applyCookies(response, res, origin);
+    const data = await response.json();
+    const user = data?.user;
+    const token = data?.session;
+    const email = emailKey(user?.email);
+    const createdAt = Date.parse(token?.createdAt);
+    const expiresAt = Date.parse(token?.expiresAt);
+    if (!validEmail(email) || user?.emailVerified !== true || typeof user.id !== 'string' || !user.id ||
+      token?.userId !== user.id || !token.id || !Number.isFinite(createdAt) || !Number.isFinite(expiresAt) ||
+      createdAt > Date.now() + 5000 || expiresAt <= Date.now() || expiresAt <= createdAt) return null;
+    const persisted = await store.verifySession(user.id, email, token.id);
+    if (!persisted) return null;
+    return { id: user.id, email, createdAt: persisted.createdAt, expiresAt: persisted.expiresAt,
+      name: typeof user.name === 'string' ? user.name.slice(0, 120) : null,
+      avatar: typeof user.image === 'string' && user.image.startsWith('https://') ? user.image.slice(0, 2048) : null };
+  }
+
+  return async function handler(req, res, pathname) {
+    try {
+      const url = new URL(req.url || '/', origin);
+      if (url.origin !== origin) return reject(res, 400, 'INVALID_URL');
+      const effectivePath = !pathname && url.pathname === '/api/auth'
+        ? '/api/auth/' + (url.searchParams.get('__hub_route') || '') : (pathname || url.pathname);
+      const route = effectivePath.replace(/^\/api\/auth(?=\/|$)/, '');
+      const methods = routes.get(route);
+      if (!methods) return reject(res, 404, 'NOT_FOUND');
+      if (!methods.includes(req.method)) {
+        res.setHeader('Allow', methods.join(', '));
+        return reject(res, 405, 'METHOD_NOT_ALLOWED');
+      }
+      if (req.method !== 'GET' && req.headers.origin !== origin) return reject(res, 403, 'INVALID_ORIGIN');
+      if (!store || !auth) return reject(res, 503, 'AUTH_NOT_CONFIGURED');
+
+      const limit = route === '/request-access' ? ['public-request', 30]
+        : route === '/google' ? ['google', 60] : route === '/sign-out' ? ['sign-out', 120]
+          : route.startsWith('/admin/') ? ['admin', 180] : ['session', 300];
+      if (!await store.rateLimit(...limit)) {
+        res.setHeader('Retry-After', '60');
+        return reject(res, 429, 'RATE_LIMIT');
+      }
+
+      if (route === '/status' || route === '/health') {
+        const response = await upstream(req, '/ok');
+        return send(res, response.ok ? 200 : 503, { configured: response.ok, dbReady: true,
+          provider: 'google', engine: 'neon-auth', status: response.ok ? 'ready' : 'degraded' });
+      }
+      if (route === '/google') {
+        const response = await upstream(req, '/sign-in/social', { provider: 'google', callbackURL: origin + '/' });
+        if (!response.ok) return reject(res, 503, 'OAUTH_INIT_FAILED');
+        const { url: destination } = await response.json();
+        const redirect = new URL(destination);
+        const isNeonBroker = redirect.origin === auth.origin &&
+          redirect.pathname === auth.pathname.replace(/\/+$/, '') + '/sign-in/social/init' &&
+          Boolean(redirect.searchParams.get('token')) && [...redirect.searchParams.keys()].length === 1;
+        if ((!isNeonBroker && redirect.origin !== 'https://accounts.google.com') ||
+          redirect.username || redirect.password || redirect.hash) {
+          return reject(res, 503, 'INVALID_OAUTH_REDIRECT');
+        }
+        applyCookies(response, res, origin);
+        return send(res, 200, { ok: true, redirect: true, url: redirect.href });
+      }
+      if (route === '/sign-out') {
+        const response = await upstream(req, '/sign-out', {});
+        applyCookies(response, res, origin);
+        if (!response.ok) return reject(res, 503, 'SIGN_OUT_FAILED');
+        return send(res, 200, { ok: true });
+      }
+
+      const body = req.method === 'GET' ? null : await jsonBody(req);
+      if (req.method !== 'GET' && !body) return reject(res, 400, 'INVALID_BODY');
+      if (route === '/request-access') {
+        const result = await store.requestAccess(body);
+        return result.ok ? send(res, result.status, result) : reject(res, result.status, result.code);
+      }
+
+      const verifier = route === '/session' ? url.searchParams.get('neon_auth_session_verifier') : null;
+      if (verifier && verifier.length > 4096) return reject(res, 400, 'INVALID_VERIFIER');
+      const identity = await session(req, res, verifier);
+      if (!identity) {
+        if (route === '/session') return send(res, 200, { authenticated: false, authorized: false, user: null });
+        return reject(res, 401, 'UNAUTHENTICATED');
+      }
+      if (route.startsWith('/admin/')) {
+        const result = route === '/admin/access' ? await store.list(identity) : await store.mutate(identity,
+          route === '/admin/requests/decide' ? 'decide' : req.method === 'PATCH' ? 'update' : 'grant', body);
+        return result.ok ? send(res, 200, result) : reject(res, result.status, result.code);
+      }
+      const user = await store.resolve(identity);
+      if (route === '/hub') {
+        if (!user) return reject(res, 403, 'ACCESS_DENIED');
+        return send(res, 200, { ok: true, authorized: true, hub: buildInternalHubPayload(user) });
+      }
+      if (!user) return send(res, 200, { authenticated: true, authorized: false,
+        code: 'ACCESS_DENIED', message: 'Conta Google sem acesso ativo.', user: { email: identity.email, name: identity.name } });
+      return send(res, 200, { authenticated: true, authorized: true,
+        user: { ...user, image: user.image || identity.avatar || null },
+        canManageAccess: user.hierarchy === 'ADM', session: { expiresAt: identity.expiresAt },
+        hub: buildInternalHubPayload(user) });
+    } catch {
+      return reject(res, 503, 'SERVICE_UNAVAILABLE');
+    }
   };
 }
 
-async function requireAdminSession(baseUrl, origin, req, res) {
-  const { upstream, data } = await fetchNeonSession(baseUrl, origin, req, '');
-  applyCookies(upstream, res, origin);
-  if (!data || !data.user || !data.user.email) {
-    sendJson(res, 401, { ok: false, code: 'UNAUTHENTICATED', message: 'Autenticação Google obrigatória.' });
-    return null;
-  }
-  const authz = await resolveUserAuthorization({
-    email: data.user.email,
-    name: data.user.name || null,
-    avatarUrl: data.user.image || null,
-  });
-  if (!authz.authorized || !authz.user) {
-    sendJson(res, 403, { ok: false, code: 'ACCESS_DENIED', message: 'Conta não autorizada.' });
-    return null;
-  }
-  if (!['OWNER', 'ADMIN'].includes(authz.user.role)) {
-    sendJson(res, 403, { ok: false, code: 'INSUFFICIENT_ROLE', message: 'Acesso restrito a OWNER e ADMIN.' });
-    return null;
-  }
-  return authz.user;
-}
-
+let runtimeHandler;
 export async function handleAuthRequest(req, res, pathname) {
-  const baseUrl = getAuthBaseUrl();
-  const origin = getRequestOrigin(req);
-  const reqUrl = new URL(req.url || pathname, origin);
-  const route = pathname.replace(/^\/api\/auth/, '') || '/';
-  const allowlistConfigured = parseAllowedEmails().length > 0;
-
-  if (route === '/status' || route === '/health') {
-    let dbReady = false;
-    let ownerCount = 0;
+  if (!runtimeHandler) {
     try {
-      if (getSql()) {
-        dbReady = await ensureSchema();
-        const owners = await syncOwnersFromAllowlist();
-        ownerCount = owners.length;
-      }
+      const connection = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+      const origin = process.env.KAOS_HUB_ORIGIN ||
+        (process.env.VERCEL ? 'https://kaoshub.com.br' : 'http://localhost:' + (process.env.PORT || '4188'));
+      runtimeHandler = createAuthHandler({ origin,
+        baseUrl: process.env.NEON_AUTH_BASE_URL || process.env.VITE_NEON_AUTH_URL,
+        store: connection ? createStore(makePool(connection)) : null });
     } catch {
-      dbReady = false;
-    }
-
-    if (!baseUrl) {
-      return sendJson(res, 200, {
-        configured: false,
-        allowlistConfigured,
-        dbReady,
-        ownerCount,
-        provider: 'google',
-        engine: 'neon-auth',
-        status: 'unconfigured',
-      });
-    }
-    try {
-      const r = await fetch(`${baseUrl}/ok`, { headers: { Accept: 'application/json' } });
-      return sendJson(res, 200, {
-        configured: r.ok,
-        allowlistConfigured,
-        dbReady,
-        ownerCount,
-        provider: 'google',
-        engine: 'neon-auth',
-        status: r.ok ? 'ready' : 'degraded',
-      });
-    } catch {
-      return sendJson(res, 200, {
-        configured: false,
-        allowlistConfigured,
-        dbReady,
-        ownerCount,
-        provider: 'google',
-        engine: 'neon-auth',
-        status: 'unreachable',
-      });
+      return reject(res, 503, 'AUTH_NOT_CONFIGURED');
     }
   }
-
-  // Public Request Access submission endpoint (persists in Neon PostgreSQL)
-  if (route === '/request-access' && req.method === 'POST') {
-    const body = await readJsonBody(req);
-    const result = await createAccessRequest({
-      email: body.email,
-      name: body.name,
-      reason: body.reason,
-    });
-    return sendJson(res, result.status || 200, {
-      ok: result.ok,
-      code: result.code,
-      message: result.message,
-      request: result.request || null,
-    });
-  }
-
-  if (!baseUrl) {
-    return sendJson(res, 503, {
-      ok: false,
-      code: 'AUTH_NOT_CONFIGURED',
-      message: 'Serviço de autenticação não configurado neste ambiente.',
-    });
-  }
-
-  if (route === '/session' && req.method === 'GET') {
-    const verifier = reqUrl.searchParams.get('neon_auth_session_verifier') || '';
-    try {
-      const { upstream, data } = await fetchNeonSession(baseUrl, origin, req, verifier);
-      applyCookies(upstream, res, origin);
-
-      if (data && data.user && data.user.email) {
-        const authz = await resolveUserAuthorization({
-          email: data.user.email,
-          name: data.user.name || null,
-          avatarUrl: data.user.image || null,
-        });
-
-        const safeUser = {
-          id: authz.user?.id || data.user.id || null,
-          name: authz.user?.name || data.user.name || data.user.email,
-          email: data.user.email.trim().toLowerCase(),
-          image: data.user.image || null,
-          role: authz.user?.role || null,
-          status: authz.user?.status || 'UNAUTHORIZED',
-        };
-
-        if (!authz.authorized) {
-          return sendJson(res, 200, {
-            authenticated: true,
-            authorized: false,
-            code: 'ACCESS_DENIED',
-            message: authz.pendingRequest
-              ? 'Sua solicitação de acesso já está em análise pelo OWNER.'
-              : 'Conta Google não autorizada. Você pode solicitar acesso pelo botão Request Access.',
-            user: safeUser,
-            pendingRequest: authz.pendingRequest || null,
-          });
-        }
-
-        return sendJson(res, 200, {
-          authenticated: true,
-          authorized: true,
-          user: safeUser,
-          canManageAccess: ['OWNER', 'ADMIN'].includes(safeUser.role),
-          session: { expiresAt: data.session?.expiresAt || null },
-          hub: buildInternalHubPayload(safeUser),
-        });
-      }
-
-      return sendJson(res, 200, { authenticated: false, authorized: false, user: null });
-    } catch {
-      return sendJson(res, 502, {
-        authenticated: false,
-        authorized: false,
-        error: 'Não foi possível validar a sessão no momento.',
-      });
-    }
-  }
-
-  if (route === '/hub' && req.method === 'GET') {
-    try {
-      const { upstream, data } = await fetchNeonSession(baseUrl, origin, req, '');
-      applyCookies(upstream, res, origin);
-      if (!data || !data.user || !data.user.email) {
-        return sendJson(res, 401, {
-          ok: false,
-          code: 'UNAUTHENTICATED',
-          message: 'Autenticação Google obrigatória.',
-        });
-      }
-      const authz = await resolveUserAuthorization({
-        email: data.user.email,
-        name: data.user.name || null,
-        avatarUrl: data.user.image || null,
-      });
-      if (!authz.authorized || !authz.user) {
-        return sendJson(res, 403, {
-          ok: false,
-          code: 'ACCESS_DENIED',
-          message: 'Conta não autorizada para acessar o painel interno do KAOS HUB.',
-        });
-      }
-      return sendJson(res, 200, {
-        ok: true,
-        authorized: true,
-        hub: buildInternalHubPayload(authz.user),
-      });
-    } catch {
-      return sendJson(res, 502, { ok: false, code: 'UPSTREAM_ERROR', message: 'Falha ao verificar autorização.' });
-    }
-  }
-
-  // Admin Access Management Endpoints (OWNER / ADMIN strictly enforced in backend)
-  if (route === '/admin/access' && req.method === 'GET') {
-    const actor = await requireAdminSession(baseUrl, origin, req, res);
-    if (!actor) return;
-    try {
-      const state = await listAccessControlState();
-      return sendJson(res, 200, { ok: true, actor: { email: actor.email, role: actor.role }, ...state });
-    } catch {
-      return sendJson(res, 500, { ok: false, code: 'DB_ERROR', message: 'Erro ao carregar gestão de acessos.' });
-    }
-  }
-
-  if (route === '/admin/users' && req.method === 'POST') {
-    const actor = await requireAdminSession(baseUrl, origin, req, res);
-    if (!actor) return;
-    const body = await readJsonBody(req);
-    const result = await grantUserAccess({
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      targetEmail: body.email,
-      name: body.name,
-      role: body.role || 'OPERATOR',
-    });
-    return sendJson(res, result.status || 200, result);
-  }
-
-  if (route === '/admin/users' && req.method === 'PATCH') {
-    const actor = await requireAdminSession(baseUrl, origin, req, res);
-    if (!actor) return;
-    const body = await readJsonBody(req);
-    const result = await updateUserAccess({
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      targetEmail: body.email,
-      role: body.role,
-      status: body.status,
-    });
-    return sendJson(res, result.status || 200, result);
-  }
-
-  if (route === '/admin/requests/decide' && req.method === 'POST') {
-    const actor = await requireAdminSession(baseUrl, origin, req, res);
-    if (!actor) return;
-    const body = await readJsonBody(req);
-    const result = await decideAccessRequest({
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      requestId: body.requestId,
-      decision: body.decision,
-      role: body.role || 'OPERATOR',
-      reviewNote: body.reviewNote || '',
-    });
-    return sendJson(res, result.status || 200, result);
-  }
-
-  if (route === '/google' && (req.method === 'POST' || req.method === 'GET')) {
-    const callbackURL = `${origin}/`;
-    try {
-      const r = await fetch(`${baseUrl}/sign-in/social`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Origin: origin,
-          ...(req.headers.cookie ? { Cookie: req.headers.cookie } : {}),
-        },
-        body: JSON.stringify({
-          provider: 'google',
-          callbackURL,
-        }),
-      });
-      applyCookies(r, res, origin);
-      const data = await r.json().catch(() => ({}));
-      if (r.ok && data && data.url) {
-        if (req.method === 'GET') {
-          res.writeHead(302, { Location: data.url, 'Cache-Control': 'no-store' });
-          res.end();
-          return;
-        }
-        return sendJson(res, 200, { ok: true, redirect: true, url: data.url });
-      }
-      return sendJson(res, r.status === 403 ? 403 : 502, {
-        ok: false,
-        code: data.code || 'OAUTH_INIT_FAILED',
-        message:
-          data.code === 'INVALID_ORIGIN' || data.message === 'INVALID_ORIGIN'
-            ? 'Origem aguardando liberação de domínio confiável no Neon Auth.'
-            : 'Falha ao iniciar autenticação Google.',
-      });
-    } catch {
-      return sendJson(res, 502, {
-        ok: false,
-        code: 'OAUTH_UNREACHABLE',
-        message: 'Serviço de autenticação Google indisponível no momento.',
-      });
-    }
-  }
-
-  if (route === '/sign-out' && req.method === 'POST') {
-    try {
-      const r = await fetch(`${baseUrl}/sign-out`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Origin: origin,
-          ...(req.headers.cookie ? { Cookie: req.headers.cookie } : {}),
-        },
-        body: '{}',
-      });
-      const cleared = rewriteSetCookies(r, origin);
-      const isHttps = origin.startsWith('https://') || origin.startsWith('http://localhost');
-      const sec = isHttps ? '; Secure' : '';
-      const expireList = [
-        ...cleared,
-        `__Secure-neon-auth.session_token=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${sec}`,
-        `__Secure-neon-auth.session_challenge=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${sec}`,
-        `__Secure-neon-auth.session_challange=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${sec}`,
-      ];
-      res.setHeader('Set-Cookie', expireList);
-      return sendJson(res, 200, { ok: true });
-    } catch {
-      return sendJson(res, 502, { ok: false, message: 'Erro ao encerrar sessão.' });
-    }
-  }
-
-  return sendJson(res, 404, { ok: false, message: 'Endpoint de autenticação não encontrado.' });
+  return runtimeHandler(req, res, pathname);
 }
 
-export default async function handler(req, res) {
-  const url = new URL(req.url || '/', getRequestOrigin(req));
-  return handleAuthRequest(req, res, url.pathname);
+export default function handler(req, res) {
+  return handleAuthRequest(req, res);
+}
+
+
+function buildInternalHubPayload(user) {
+  const hierarchy = user.hierarchy || 'CONVIDADO';
+  return {
+    environment: 'KAOS HUB · PRIVATE ECOSYSTEM',
+    scope: 'USER_CRM',
+    version: 'v3.2',
+    clearance: hierarchy,
+    operator: {
+      name: user.name || user.email,
+      email: user.email,
+      image: user.image || user.avatar_url || null,
+      hierarchy,
+      role: user.role,
+    },
+  };
 }
