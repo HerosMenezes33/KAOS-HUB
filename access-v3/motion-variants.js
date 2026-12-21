@@ -483,7 +483,7 @@ function buildV06Exploit(gsap, p) {
   intro.set(p.slashTop, { opacity: 0, x: 90, y: -54, scale: 0.72 });
   intro.set(p.slashBottom, { opacity: 0, x: -90, y: 54, scale: 0.72 });
   intro.set(p.dot, { opacity: 0, scale: 0.18, y: -56 });
-  if (p.bridge) intro.set(p.bridge, { scaleY: 0, opacity: 0, transformOrigin: 'top center' });
+  if (p.bridge) intro.set(p.bridge, { scaleX: 0, opacity: 0, transformOrigin: 'center center' });
   intro.set(p.hubLetters, { opacity: 0, y: -34, scaleX: 1.24, scaleY: 0.68, rotation: (i) => (i % 2 === 0 ? -9 : 9) });
   if (p.bar) intro.set(p.bar, { scaleX: 0, opacity: 0 });
   intro.set([p.kicker, p.sub].filter(Boolean), { opacity: 0, x: -12 });
@@ -501,8 +501,8 @@ function buildV06Exploit(gsap, p) {
     .to(p.slashTop, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.24, stagger: 0.03, ease: 'back.out(2.1)' }, 0.16)
     .to(p.slashBottom, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.24, stagger: 0.03, ease: 'back.out(2.1)' }, 0.18);
 
-  // 2. Vertical SYFY beam drop on bridge + Heavy Elastic Surprise Slam on HUB!
-  if (p.bridge) intro.to(p.bridge, { scaleY: 1, opacity: 1, duration: 0.22, ease: 'expo.out' }, 0.14);
+  // 2. Horizontal bridge beam + Heavy Elastic Surprise Slam on HUB below KA/OS!
+  if (p.bridge) intro.to(p.bridge, { scaleX: 1, opacity: 1, duration: 0.22, ease: 'expo.out' }, 0.14);
   intro
     .to(p.hubLetters, { opacity: 1, y: 4, scaleX: 1.18, scaleY: 0.78, rotation: 0, duration: 0.16, stagger: 0.04, ease: 'power3.in' }, 0.18)
     .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, duration: 0.46, stagger: 0.04, ease: 'elastic.out(1.25, 0.4)' }, 0.34);
@@ -571,8 +571,8 @@ function buildV06Exploit(gsap, p) {
   loop
     .to(p.dot, { y: -38, scaleX: 0.86, scaleY: 1.2, duration: 0.15, ease: 'power2.out' }, '-=0.52')
     .to(p.dot, { y: 0, scaleX: 1, scaleY: 1, duration: 0.44, ease: 'bounce.out' })
-    .to(p.bridge, { scaleY: 1.14, opacity: 1, duration: 0.14, ease: 'power2.out' }, '-=0.44')
-    .to(p.bridge, { scaleY: 1, opacity: 0.9, duration: 0.34, ease: 'elastic.out(1.1, 0.48)' })
+    .to(p.bridge, { scaleX: 1.18, opacity: 1, duration: 0.14, ease: 'power2.out' }, '-=0.44')
+    .to(p.bridge, { scaleX: 1, opacity: 0.9, duration: 0.34, ease: 'elastic.out(1.1, 0.48)' })
     .to(p.hubLetters, { y: 4, scaleX: 1.16, scaleY: 0.8, duration: 0.11, stagger: 0.04, ease: 'power2.in' }, '-=0.48')
     .to(p.hubLetters, { y: -10, scaleX: 0.92, scaleY: 1.14, duration: 0.16, stagger: 0.045, ease: 'power2.out' })
     .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, duration: 0.54, stagger: 0.045, ease: 'elastic.out(1.25, 0.4)' });
@@ -721,6 +721,10 @@ export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initia
   let externallyPaused = false;
   let reducedMotion = mqReduce.matches;
 
+  const preferenceKey = 'kaos.v07.motion';
+  try {
+    if (localStorage.getItem(preferenceKey) === 'play') reducedMotion = false;
+  } catch {}
   const isMotionPaused = () => userPaused || reducedMotion || externallyPaused;
 
   function syncToggleUI() {
@@ -792,6 +796,10 @@ export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initia
 
   if (toggleBtn) {
     toggleBtn.addEventListener('click', () => {
+      try {
+        if (reducedMotion || userPaused) localStorage.setItem(preferenceKey, 'play');
+        else localStorage.removeItem(preferenceKey);
+      } catch {}
       if (reducedMotion) {
         reducedMotion = false;
         userPaused = false;
