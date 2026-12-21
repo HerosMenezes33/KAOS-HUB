@@ -42,6 +42,38 @@
     {
       "source": "/api/auth/admin/requests/decide",
       "destination": "/api/auth?__hub_route=admin/requests/decide"
+    },
+    {
+      "source": "/api/ecosystem/:path*",
+      "destination": "/api/ecosystem?__eco_route=:path*"
+    },
+    {
+      "source": "/workspace",
+      "destination": "/workspace/index.html"
+    },
+    {
+      "source": "/workspace/:path*",
+      "destination": "/workspace/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/workspace/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/workspace/index.html"
+    },
+    {
+      "source": "/media",
+      "destination": "/workspace/index.html"
+    },
+    {
+      "source": "/media/:path*",
+      "destination": "/workspace/index.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/workspace/index.html"
     }
   ],
   "headers": [
@@ -72,6 +104,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(workspace|admin|media|projects)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }
