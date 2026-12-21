@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>KAOS HUB · Central Privada</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/workspace/shell.css" />
+</head>
+<body>
+  <div id="kaos-hub-shell" class="kh-shell">
+    <!-- Global Shared Application Header (64px · KAOS-HUB V3.2) -->
+    <header class="kh-header">
+      <div class="kh-header__left">
+        <a class="kh-brand" href="/workspace" data-nav="/workspace" aria-label="KAOS HUB Central Privada">
+          <div class="kh-lockup-vertical">
+            <img src="/assets/brand/kaos-mark.png" alt="KAOS" width="28" height="28" />
+            <span class="kh-lockup-bridge" aria-hidden="true"></span>
+            <span class="kh-lockup-hub">HUB</span>
+          </div>
+          <div class="kh-brand-meta">
+            <span id="kh-area-title" class="kh-brand-title">CENTRAL PRIVADA</span>
+            <span id="kh-breadcrumb" class="kh-brand-sub">Workspace · Ecossistema KAOS</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="kh-header__right">
+        <select id="kh-app-switcher" class="kh-select" aria-label="Alternar aplicação"></select>
+        <button id="kh-theme-btn" class="kh-icon-btn" title="Alternar tema Claro / Escuro" aria-label="Alternar tema">◐</button>
+        <div id="kh-user-pill" class="kh-user-pill">
+          <span id="kh-user-avatar" class="kh-avatar">KH</span>
+          <div class="kh-user-info">
+            <strong id="kh-user-name">Carregando...</strong>
+            <span id="kh-user-role" class="kh-role-badge">—</span>
+          </div>
+        </div>
+        <button id="kh-logout-btn" class="kh-btn-secondary">Sair</button>
+      </div>
+    </header>
+
+    <main id="kh-main" class="kh-main">
+      <div class="kh-loading">Verificando sessão Google e permissões no KAOS HUB...</div>
+    </main>
+  </div>
+  <div id="kh-toast" class="kh-toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/workspace/shell.js"></script>
+</body>
+</html>
