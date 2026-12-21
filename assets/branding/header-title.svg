@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 124" width="1120" height="124">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#070B12"/>
+      <stop offset="50%" stop-color="#0C1220"/>
+      <stop offset="100%" stop-color="#070B12"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FEDD02" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#FEDD02" stop-opacity="0.95"/>
+      <stop offset="75%" stop-color="#FEDD02" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#FEDD02" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1120" height="124" rx="14" fill="url(#bg)" stroke="#FEDD02" stroke-opacity="0.35" stroke-width="1.2"/>
+  <rect x="24" y="0" width="1072" height="2.5" fill="url(#line)"/>
+  <text x="560" y="54" text-anchor="middle" fill="#FEDD02" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="34" font-weight="800" letter-spacing="2.5">KAOS HUB</text>
+  <text x="560" y="84" text-anchor="middle" fill="#CBD5E1" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14.5" font-weight="500">Private Ecosystem Gateway, Motion Branding V06 Exploit &amp; OWNER Access Control</text>
+  <rect x="330" y="96" width="215" height="20" rx="10" fill="#FEDD02" fill-opacity="0.14" stroke="#FEDD02" stroke-opacity="0.5"/>
+  <text x="437.5" y="110" text-anchor="middle" fill="#FEDD02" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">PORTAL · PUBLICO</text>
+  <rect x="575" y="96" width="215" height="20" rx="10" fill="#FEDD02" fill-opacity="0.12" stroke="#FEDD02" stroke-opacity="0.45"/>
+  <text x="682.5" y="110" text-anchor="middle" fill="#FEDD02" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">PRODUCAO · V3.1</text>
+</svg>
