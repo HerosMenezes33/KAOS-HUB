@@ -354,6 +354,7 @@ export function initHubAuth({ motion = null } = {}) {
     if (!statusEl) return;
     statusEl.textContent = message;
     statusEl.dataset.tone = tone;
+    statusEl.hidden = !message;
   }
 
   function setGrantStatus(message, tone = 'neutral') {

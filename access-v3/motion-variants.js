@@ -471,66 +471,75 @@ function buildV06Exploit(gsap, p) {
   gsap.set(p.slashTop, { svgOrigin: ORIGINS['slash-t2'] });
   gsap.set(p.slashBottom, { svgOrigin: ORIGINS['slash-b2'] });
 
-  // ----- PHASE 1: INITIAL CHOREOGRAPHED ENTRANCE (RUNS ONCE ON LOAD) -----
+  // ----- PHASE 1: SYFY ~45s INSPIRED CHUNKY ELASTIC ENTRANCE (RUNS ONCE ON LOAD) -----
   const intro = gsap.timeline();
-  intro.set(p.ringTop, { opacity: 0, x: -70, rotation: -20, scale: 0.88 });
-  intro.set(p.ringBottom, { opacity: 0, x: 70, rotation: 20, scale: 0.88 });
-  intro.set([p.K, p.S], { opacity: 0, x: -58, skewX: -12 });
-  intro.set([p.A, p.O], { opacity: 0, x: 58, skewX: 12 });
-  intro.set(p.slashTop, { opacity: 0, x: 96, y: -58, scale: 0.72 });
-  intro.set(p.slashBottom, { opacity: 0, x: -96, y: 58, scale: 0.72 });
-  intro.set(p.dot, { opacity: 0, scale: 0.18, y: -42 });
-  intro.set(p.bridge, { scaleY: 0, opacity: 0, transformOrigin: 'center center' });
-  intro.set(p.hubLetters, { opacity: 0, y: 22, scaleX: 1.24, scaleY: 0.68, rotation: -4 });
-  intro.set(p.bar, { scaleX: 0, opacity: 0 });
-  intro.set([p.kicker, p.sub].filter(Boolean), { opacity: 0, x: -10 });
-  if (p.restricted) intro.set(p.restricted, { opacity: 0, x: 18, scale: 0.96 });
-  if (p.googleBtn) intro.set(p.googleBtn, { opacity: 0, y: 14, scaleX: 0.96, scaleY: 1.04 });
+  intro.set(p.ringTop, { opacity: 0, x: -64, rotation: -24, scale: 0.82 });
+  intro.set(p.ringBottom, { opacity: 0, x: 64, rotation: 24, scale: 0.82 });
+  intro.set([p.K, p.S], { opacity: 0, y: -38, x: -32, rotation: -10 });
+  intro.set([p.A, p.O], { opacity: 0, y: 38, x: 32, rotation: 10 });
+  intro.set(p.slashTop, { opacity: 0, x: 90, y: -54, scale: 0.72 });
+  intro.set(p.slashBottom, { opacity: 0, x: -90, y: 54, scale: 0.72 });
+  intro.set(p.dot, { opacity: 0, scale: 0.18, y: -56 });
+  if (p.bridge) intro.set(p.bridge, { scaleY: 0, opacity: 0, transformOrigin: 'top center' });
+  intro.set(p.hubLetters, { opacity: 0, y: -34, scaleX: 1.24, scaleY: 0.68, rotation: (i) => (i % 2 === 0 ? -9 : 9) });
+  if (p.bar) intro.set(p.bar, { scaleX: 0, opacity: 0 });
+  intro.set([p.kicker, p.sub].filter(Boolean), { opacity: 0, x: -12 });
+  if (p.restricted) intro.set(p.restricted, { opacity: 0, x: 16, scale: 0.94 });
+  if (p.googleBtn) intro.set(p.googleBtn, { opacity: 0, y: 14, scale: 0.96 });
   if (p.requestBtn) intro.set(p.requestBtn, { opacity: 0, y: 14, scaleX: 0.96, scaleY: 1.04 });
 
-  // 1. Snappy emblem lock-on (fast, punchy, immediately interactive)
+  // 1. SYFY kinetic drop & elastic slam on KA/OS
   intro
-    .to([p.ringTop, p.ringBottom], { opacity: 1, x: 0, rotation: 0, scale: 1, duration: 0.36, stagger: 0.04, ease: 'back.out(1.6)' })
-    .fromTo(p.ripple1, { opacity: 0.62, scale: 0.86 }, { opacity: 0, scale: 1.32, duration: 0.44, ease: 'expo.out' }, '<')
-    .to([p.K, p.A, p.O, p.S], { opacity: 1, x: 0, skewX: 0, duration: 0.28, stagger: 0.035, ease: 'expo.out' }, '-=0.24')
-    .to(p.dot, { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: 'bounce.out' }, '-=0.16')
-    .to(p.slashTop, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.22, stagger: 0.03, ease: 'back.out(2.1)' }, '-=0.22')
-    .to(p.slashBottom, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.22, stagger: 0.03, ease: 'back.out(2.1)' }, '-=0.2');
+    .to([p.ringTop, p.ringBottom], { opacity: 1, x: 0, rotation: 0, scale: 1, duration: 0.36, stagger: 0.04, ease: 'back.out(1.7)' }, 0)
+    .fromTo(p.ripple1, { opacity: 0.65, scale: 0.84 }, { opacity: 0, scale: 1.34, duration: 0.44, ease: 'expo.out' }, 0.02)
+    .to([p.K, p.A, p.O, p.S], { opacity: 1, x: 0, y: 0, rotation: 0, duration: 0.32, stagger: 0.035, ease: 'back.out(1.9)' }, 0.08)
+    .to(p.dot, { opacity: 1, scale: 1, y: 0, duration: 0.36, ease: 'bounce.out' }, 0.16)
+    .to(p.slashTop, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.24, stagger: 0.03, ease: 'back.out(2.1)' }, 0.16)
+    .to(p.slashBottom, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.24, stagger: 0.03, ease: 'back.out(2.1)' }, 0.18);
 
-  // 2. Bridge + Surprise Elastic HUB pop!
+  // 2. Vertical SYFY beam drop on bridge + Heavy Elastic Surprise Slam on HUB!
+  if (p.bridge) intro.to(p.bridge, { scaleY: 1, opacity: 1, duration: 0.22, ease: 'expo.out' }, 0.14);
   intro
-    .to(p.bridge, { scaleY: 1, opacity: 1, duration: 0.22, ease: 'back.out(1.9)' }, 0.14)
-    .to(p.hubLetters, { opacity: 1, y: -6, scaleX: 0.92, scaleY: 1.14, rotation: 0, duration: 0.16, stagger: 0.04, ease: 'power3.out' }, 0.18)
-    .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, duration: 0.42, stagger: 0.04, ease: 'elastic.out(1.2, 0.42)' }, 0.34)
-    .to(p.bar, { scaleX: 1, opacity: 1, duration: 0.28, ease: 'expo.out' }, 0.24)
-    .to([p.kicker, p.sub].filter(Boolean), { opacity: 1, x: 0, duration: 0.26, stagger: 0.04, ease: 'power2.out' }, 0.22);
+    .to(p.hubLetters, { opacity: 1, y: 4, scaleX: 1.18, scaleY: 0.78, rotation: 0, duration: 0.16, stagger: 0.04, ease: 'power3.in' }, 0.18)
+    .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, duration: 0.46, stagger: 0.04, ease: 'elastic.out(1.25, 0.4)' }, 0.34);
+  if (p.bar) intro.to(p.bar, { scaleX: 1, opacity: 1, duration: 0.28, ease: 'expo.out' }, 0.24);
+  const wordMeta = [p.kicker, p.sub].filter(Boolean);
+  if (wordMeta.length) intro.to(wordMeta, { opacity: 1, x: 0, duration: 0.26, stagger: 0.04, ease: 'power2.out' }, 0.22);
 
-  // 3. ACCESS RESTRICTED seal + Exploit Skull synchronized pulse
+  // 3. Integrated ACCESS RESTRICTED + Exploit Skull synchronized pulse
   if (p.restricted) {
-    intro.to(p.restricted, { opacity: 1, x: 0, scale: 1, duration: 0.34, ease: 'back.out(1.5)' }, 0.18);
+    intro.to(p.restricted, { opacity: 1, x: 0, scale: 1, duration: 0.34, ease: 'back.out(1.6)' }, 0.2);
   }
   if (p.skull) {
     intro
-      .to(p.skull, { scale: 1.18, rotation: -7, duration: 0.14, ease: 'power2.out' }, 0.36)
-      .to(p.skull, { scale: 1, rotation: 0, duration: 0.4, ease: 'elastic.out(1.2, 0.42)' }, 0.5);
+      .to(p.skull, { scale: 1.2, rotation: -8, duration: 0.14, ease: 'power2.out' }, 0.36)
+      .to(p.skull, { scale: 1, rotation: 0, duration: 0.42, ease: 'elastic.out(1.2, 0.42)' }, 0.5);
   }
 
-  // 4. Rail energy sweep + Coordinated Buttons Entrance (visible & clickable by ~0.72s!)
+  // 4. Rail energy sweep + Coordinated Buttons Entrance (Google -> Request Access)
   if (p.railPulse) {
-    intro.fromTo(p.railPulse, { x: -180, opacity: 0.9 }, { x: 860, opacity: 0, duration: 0.62, ease: 'power2.inOut' }, 0.24);
+    intro.fromTo(p.railPulse, { x: -180, opacity: 0.9 }, { x: 740, opacity: 0, duration: 0.58, ease: 'power2.inOut' }, 0.24);
   }
-  const authButtons = [p.googleBtn, p.requestBtn].filter(Boolean);
-  if (authButtons.length > 0) {
-    intro.to(authButtons, {
+  if (p.googleBtn) {
+    intro.to(p.googleBtn, {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      duration: 0.42,
+      ease: 'back.out(1.65)',
+      clearProps: 'scale',
+    }, 0.26);
+  }
+  if (p.requestBtn) {
+    intro.to(p.requestBtn, {
       opacity: 1,
       y: 0,
       scaleX: 1,
       scaleY: 1,
       duration: 0.42,
-      stagger: 0.085,
       ease: 'back.out(1.65)',
       clearProps: 'scaleX,scaleY',
-    }, 0.26);
+    }, 0.345);
   }
 
   // ----- PHASE 2: LIVING CONTINUOUS LOOP (LOGO & HUB ALWAYS VISIBLE & BONDED) -----
@@ -557,11 +566,14 @@ function buildV06Exploit(gsap, p) {
     .to(p.dot, { y: 0, scaleX: 1, scaleY: 1, duration: 0.44, ease: 'bounce.out' })
     .to(p.bridge, { scaleY: 1.14, opacity: 1, duration: 0.14, ease: 'power2.out' }, '-=0.44')
     .to(p.bridge, { scaleY: 1, opacity: 0.9, duration: 0.34, ease: 'elastic.out(1.1, 0.48)' })
-    .to(p.hubLetters, { y: 4, scaleX: 1.12, scaleY: 0.84, duration: 0.11, stagger: 0.04, ease: 'power2.in' }, '-=0.48')
-    .to(p.hubLetters, { y: -9, scaleX: 0.92, scaleY: 1.12, duration: 0.17, stagger: 0.045, ease: 'power2.out' })
-    .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, duration: 0.56, stagger: 0.045, ease: 'elastic.out(1.25, 0.4)' })
-    .to(p.bar, { scaleX: 1.18, duration: 0.16, ease: 'power2.out' }, '-=0.58')
-    .to(p.bar, { scaleX: 1, duration: 0.44, ease: 'elastic.out(1.15, 0.44)' }, '-=0.42');
+    .to(p.hubLetters, { y: 4, scaleX: 1.16, scaleY: 0.8, duration: 0.11, stagger: 0.04, ease: 'power2.in' }, '-=0.48')
+    .to(p.hubLetters, { y: -10, scaleX: 0.92, scaleY: 1.14, duration: 0.16, stagger: 0.045, ease: 'power2.out' })
+    .to(p.hubLetters, { y: 0, scaleX: 1, scaleY: 1, duration: 0.54, stagger: 0.045, ease: 'elastic.out(1.25, 0.4)' });
+  if (p.bar) {
+    loop
+      .to(p.bar, { scaleX: 1.18, duration: 0.16, ease: 'power2.out' }, '-=0.58')
+      .to(p.bar, { scaleX: 1, duration: 0.44, ease: 'elastic.out(1.15, 0.44)' }, '-=0.42');
+  }
 
   // Beat C: Exploit Skull micro-nod + Signal bars ripple
   if (p.skull) {
@@ -665,9 +677,16 @@ function attachButtonInteractions(gsap, getIsPaused) {
       }
     });
 
+    const isGoogleBtn = btn.id === 'kaos-google-auth';
+
     btn.addEventListener('pointerdown', () => {
       if (getIsPaused() || btn.disabled) return;
-      gsap.to(btn, { scaleX: 1.032, scaleY: 0.93, duration: 0.08, ease: 'power2.out', overwrite: 'auto' });
+      if (isGoogleBtn) {
+        // Uniform scale preserves the official 4-color Google logo geometry without distortion
+        gsap.to(btn, { scale: 0.975, duration: 0.08, ease: 'power2.out', overwrite: 'auto' });
+      } else {
+        gsap.to(btn, { scaleX: 1.032, scaleY: 0.93, duration: 0.08, ease: 'power2.out', overwrite: 'auto' });
+      }
       if (pulseRing) {
         gsap.fromTo(pulseRing, { opacity: 0.78, scale: 0.98 }, { opacity: 0, scale: 1.045, duration: 0.38, ease: 'power2.out', overwrite: true });
       }
@@ -675,7 +694,11 @@ function attachButtonInteractions(gsap, getIsPaused) {
 
     btn.addEventListener('pointerup', () => {
       if (getIsPaused()) return;
-      gsap.to(btn, { scaleX: 1, scaleY: 1, scale: 1.01, duration: 0.46, ease: 'elastic.out(1.25, 0.42)', overwrite: 'auto' });
+      if (isGoogleBtn) {
+        gsap.to(btn, { scale: 1.01, duration: 0.44, ease: 'elastic.out(1.2, 0.45)', overwrite: 'auto' });
+      } else {
+        gsap.to(btn, { scaleX: 1, scaleY: 1, scale: 1.01, duration: 0.46, ease: 'elastic.out(1.25, 0.42)', overwrite: 'auto' });
+      }
     });
   }
 }
@@ -698,7 +721,6 @@ export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initia
   const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const toggleBtn = document.getElementById('kaos-motion-toggle');
   const toggleLabel = document.getElementById('kaos-motion-toggle-label');
-  const toggleSr = document.getElementById('kaos-motion-toggle-sr');
   const variantTagEl = document.getElementById('kaos-variant-tag');
 
   let currentId = VARIANTS[initialVariant] ? initialVariant : 'v06';
@@ -713,13 +735,7 @@ export async function mountKaosMotion({ containerId = 'kaos-emblem-slot', initia
     const paused = userPaused || reducedMotion;
     document.body.classList.toggle('motion-paused', paused);
     if (toggleLabel) {
-      toggleLabel.textContent = paused ? 'MOTION: PAUSED' : 'MOTION: AUTO';
-    }
-    if (toggleSr) {
-      toggleSr.textContent = paused ? ' — Reproduzir animação' : ' — Pausar animação';
-    }
-    if (toggleBtn) {
-      toggleBtn.setAttribute('title', paused ? 'Reproduzir animação da marca' : 'Pausar animação da marca');
+      toggleLabel.textContent = paused ? 'Reproduzir animação' : 'Pausar animação';
     }
   }
 
