@@ -9,8 +9,8 @@
 Portal privado e base de acesso do ecossistema KAOS — **https://kaoshub.com.br**
 
 - **Motion Branding (V06 — Exploit):** logotipo oficial `KA/OS.` vetorizado em 13 peças originais (`brand/kaos-logo-parts.svg`) com animação contínua automática em GSAP associada ao wordmark `HUB`.
-- **Interface Access V3:** selo `ACCESS RESTRICTED | EXPLOIT GUARD` com caveira Exploit vetorial, botão oficial Google OAuth 2.0, controle acessível de pausa/reprodução (WCAG 2.2.2) e fallback estático para `prefers-reduced-motion`.
-- **Autenticação & Autorização Privada (Google-only):** proxy same-origin `api/auth.mjs` integrado ao Neon Auth com validação rigorosa no backend pela variável `KAOS_HUB_ALLOWED_EMAILS` (fail-closed). Contas fora da lista são bloqueadas; operadores autorizados permanecem no painel interno do KAOS HUB sem redirecionamentos externos.
+- **Interface Access V3.1:** selo `ACCESS RESTRICTED | EXPLOIT GUARD` com caveira Exploit vetorial, botões **Sign in with Google** e **Request Access** (modal `<dialog>` nativo acessível), controle de pausa/reprodução (WCAG 2.2.2) e fallback estático para `prefers-reduced-motion`.
+- **Autenticação, OWNER RBAC & Gestão de Acessos:** proxy same-origin `api/auth.mjs` + `api/db.mjs` integrados ao **Neon Auth** e **Neon PostgreSQL** (`hub_users`, `hub_access_requests`, `hub_audit_logs`). E-mails em `KAOS_HUB_ALLOWED_EMAILS` são registrados automaticamente como **`OWNER`** (protegidos contra revogação/rebaixamento); operadores aprovados permanecem no painel interno do KAOS HUB com gestão completa de solicitações, permissões e auditoria.
 - **Pacote Standalone do Logo:** disponível em `brand/kaos-logo-exploit-standalone/` (HTML offline autocontido, SVG, PNG 1024px e GIFs 30 FPS).
 
 ## Variáveis de Ambiente (Vercel)

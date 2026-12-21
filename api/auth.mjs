@@ -1,19 +1,24 @@
-// KAOS HUB — Private Google OAuth & Backend Authorization Engine (Neon Auth)
-// Enforces KAOS_HUB_ALLOWED_EMAILS strictly server-side (fail-closed).
-// Zero secrets exposed to the client; preserves real Neon Auth session cookies.
+// KAOS HUB — Private Google OAuth, OWNER RBAC & Access Management API
+// Backed by Neon Auth + Neon PostgreSQL (fail-closed authorization).
+import {
+  createAccessRequest,
+  decideAccessRequest,
+  ensureSchema,
+  getSql,
+  grantUserAccess,
+  listAccessControlState,
+  parseAllowedEmails,
+  resolveUserAuthorization,
+  syncOwnersFromAllowlist,
+  updateUserAccess,
+} from './db.mjs';
 
-export function parseAllowedEmails(raw = process.env.KAOS_HUB_ALLOWED_EMAILS || '') {
-  return String(raw)
-    .split(/[\s,;]+/)
-    .map((e) => e.trim().toLowerCase())
-    .filter((e) => e.includes('@'));
-}
+export { parseAllowedEmails };
 
 export function isEmailAllowed(email, rawAllowlist = process.env.KAOS_HUB_ALLOWED_EMAILS || '') {
   if (!email || typeof email !== 'string') return false;
   const normalized = email.trim().toLowerCase();
   const allowed = parseAllowedEmails(rawAllowlist);
-  // Fail-closed: if KAOS_HUB_ALLOWED_EMAILS is unset or empty, block all accounts.
   if (allowed.length === 0) return false;
   return allowed.includes(normalized);
 }
@@ -40,7 +45,25 @@ function sendJson(res, status, payload, extraHeaders = {}) {
   res.end(body);
 }
 
-// Rewrites upstream Neon Auth cookies so they bind cleanly to our own domain (kaoshub.com.br / localhost)
+async function readJsonBody(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  if (typeof req.body === 'string') {
+    try { return JSON.parse(req.body); } catch { return {}; }
+  }
+  return await new Promise((resolve) => {
+    let raw = '';
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size <= 32768) raw += chunk.toString('utf8');
+    });
+    req.on('end', () => {
+      try { resolve(raw ? JSON.parse(raw) : {}); } catch { resolve({}); }
+    });
+    req.on('error', () => resolve({}));
+  });
+}
+
 function rewriteSetCookies(upstreamRes, origin) {
   const rawCookies = typeof upstreamRes.headers.getSetCookie === 'function'
     ? upstreamRes.headers.getSetCookie()
@@ -58,7 +81,7 @@ function rewriteSetCookies(upstreamRes, origin) {
 
     for (const attr of attrs) {
       const lower = attr.toLowerCase();
-      if (lower.startsWith('domain=')) continue; // Bind to current host
+      if (lower.startsWith('domain=')) continue;
       if (lower.startsWith('path=')) {
         hasPath = true;
         cleaned.push('Path=/');
@@ -93,7 +116,7 @@ function applyCookies(upstreamRes, res, origin) {
   }
 }
 
-async function fetchNeonSession(baseUrl, origin, req, verifier) {
+async function fetchNeonSession(baseUrl, origin, req, verifier = '') {
   const qs = verifier ? `?neon_auth_session_verifier=${encodeURIComponent(verifier)}` : '';
   const upstream = await fetch(`${baseUrl}/get-session${qs}`, {
     method: 'GET',
@@ -110,11 +133,12 @@ async function fetchNeonSession(baseUrl, origin, req, verifier) {
 function buildInternalHubPayload(user) {
   return {
     environment: 'KAOS HUB · PRIVATE CONTROL BASE',
-    version: 'v3.0',
-    clearance: 'AUTHORIZED_OPERATOR',
+    version: 'v3.1',
+    clearance: user.role === 'OWNER' ? 'OWNER_ROOT' : user.role === 'ADMIN' ? 'ADMIN_CLEARANCE' : 'AUTHORIZED_OPERATOR',
     operator: {
       name: user.name || user.email,
       email: user.email,
+      role: user.role,
     },
     modules: [
       {
@@ -149,6 +173,29 @@ function buildInternalHubPayload(user) {
   };
 }
 
+async function requireAdminSession(baseUrl, origin, req, res) {
+  const { upstream, data } = await fetchNeonSession(baseUrl, origin, req, '');
+  applyCookies(upstream, res, origin);
+  if (!data || !data.user || !data.user.email) {
+    sendJson(res, 401, { ok: false, code: 'UNAUTHENTICATED', message: 'Autenticação Google obrigatória.' });
+    return null;
+  }
+  const authz = await resolveUserAuthorization({
+    email: data.user.email,
+    name: data.user.name || null,
+    avatarUrl: data.user.image || null,
+  });
+  if (!authz.authorized || !authz.user) {
+    sendJson(res, 403, { ok: false, code: 'ACCESS_DENIED', message: 'Conta não autorizada.' });
+    return null;
+  }
+  if (!['OWNER', 'ADMIN'].includes(authz.user.role)) {
+    sendJson(res, 403, { ok: false, code: 'INSUFFICIENT_ROLE', message: 'Acesso restrito a OWNER e ADMIN.' });
+    return null;
+  }
+  return authz.user;
+}
+
 export async function handleAuthRequest(req, res, pathname) {
   const baseUrl = getAuthBaseUrl();
   const origin = getRequestOrigin(req);
@@ -157,10 +204,24 @@ export async function handleAuthRequest(req, res, pathname) {
   const allowlistConfigured = parseAllowedEmails().length > 0;
 
   if (route === '/status' || route === '/health') {
+    let dbReady = false;
+    let ownerCount = 0;
+    try {
+      if (getSql()) {
+        dbReady = await ensureSchema();
+        const owners = await syncOwnersFromAllowlist();
+        ownerCount = owners.length;
+      }
+    } catch {
+      dbReady = false;
+    }
+
     if (!baseUrl) {
       return sendJson(res, 200, {
         configured: false,
         allowlistConfigured,
+        dbReady,
+        ownerCount,
         provider: 'google',
         engine: 'neon-auth',
         status: 'unconfigured',
@@ -171,6 +232,8 @@ export async function handleAuthRequest(req, res, pathname) {
       return sendJson(res, 200, {
         configured: r.ok,
         allowlistConfigured,
+        dbReady,
+        ownerCount,
         provider: 'google',
         engine: 'neon-auth',
         status: r.ok ? 'ready' : 'degraded',
@@ -179,11 +242,29 @@ export async function handleAuthRequest(req, res, pathname) {
       return sendJson(res, 200, {
         configured: false,
         allowlistConfigured,
+        dbReady,
+        ownerCount,
         provider: 'google',
         engine: 'neon-auth',
         status: 'unreachable',
       });
     }
+  }
+
+  // Public Request Access submission endpoint (persists in Neon PostgreSQL)
+  if (route === '/request-access' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const result = await createAccessRequest({
+      email: body.email,
+      name: body.name,
+      reason: body.reason,
+    });
+    return sendJson(res, result.status || 200, {
+      ok: result.ok,
+      code: result.code,
+      message: result.message,
+      request: result.request || null,
+    });
   }
 
   if (!baseUrl) {
@@ -201,23 +282,31 @@ export async function handleAuthRequest(req, res, pathname) {
       applyCookies(upstream, res, origin);
 
       if (data && data.user && data.user.email) {
-        const authorized = isEmailAllowed(data.user.email);
-        const safeUser = {
-          id: data.user.id || null,
-          name: data.user.name || data.user.email,
+        const authz = await resolveUserAuthorization({
           email: data.user.email,
+          name: data.user.name || null,
+          avatarUrl: data.user.image || null,
+        });
+
+        const safeUser = {
+          id: authz.user?.id || data.user.id || null,
+          name: authz.user?.name || data.user.name || data.user.email,
+          email: data.user.email.trim().toLowerCase(),
           image: data.user.image || null,
+          role: authz.user?.role || null,
+          status: authz.user?.status || 'UNAUTHORIZED',
         };
 
-        if (!authorized) {
+        if (!authz.authorized) {
           return sendJson(res, 200, {
             authenticated: true,
             authorized: false,
             code: 'ACCESS_DENIED',
-            message: allowlistConfigured
-              ? 'Conta Google não autorizada. Acesso restrito a operadores permitidos.'
-              : 'Acesso bloqueado: lista KAOS_HUB_ALLOWED_EMAILS ainda não configurada no servidor.',
+            message: authz.pendingRequest
+              ? 'Sua solicitação de acesso já está em análise pelo OWNER.'
+              : 'Conta Google não autorizada. Você pode solicitar acesso pelo botão Request Access.',
             user: safeUser,
+            pendingRequest: authz.pendingRequest || null,
           });
         }
 
@@ -225,6 +314,7 @@ export async function handleAuthRequest(req, res, pathname) {
           authenticated: true,
           authorized: true,
           user: safeUser,
+          canManageAccess: ['OWNER', 'ADMIN'].includes(safeUser.role),
           session: { expiresAt: data.session?.expiresAt || null },
           hub: buildInternalHubPayload(safeUser),
         });
@@ -240,7 +330,6 @@ export async function handleAuthRequest(req, res, pathname) {
     }
   }
 
-  // Strictly protected backend endpoint for the internal Hub workspace
   if (route === '/hub' && req.method === 'GET') {
     try {
       const { upstream, data } = await fetchNeonSession(baseUrl, origin, req, '');
@@ -252,7 +341,12 @@ export async function handleAuthRequest(req, res, pathname) {
           message: 'Autenticação Google obrigatória.',
         });
       }
-      if (!isEmailAllowed(data.user.email)) {
+      const authz = await resolveUserAuthorization({
+        email: data.user.email,
+        name: data.user.name || null,
+        avatarUrl: data.user.image || null,
+      });
+      if (!authz.authorized || !authz.user) {
         return sendJson(res, 403, {
           ok: false,
           code: 'ACCESS_DENIED',
@@ -262,11 +356,66 @@ export async function handleAuthRequest(req, res, pathname) {
       return sendJson(res, 200, {
         ok: true,
         authorized: true,
-        hub: buildInternalHubPayload(data.user),
+        hub: buildInternalHubPayload(authz.user),
       });
     } catch {
       return sendJson(res, 502, { ok: false, code: 'UPSTREAM_ERROR', message: 'Falha ao verificar autorização.' });
     }
+  }
+
+  // Admin Access Management Endpoints (OWNER / ADMIN strictly enforced in backend)
+  if (route === '/admin/access' && req.method === 'GET') {
+    const actor = await requireAdminSession(baseUrl, origin, req, res);
+    if (!actor) return;
+    try {
+      const state = await listAccessControlState();
+      return sendJson(res, 200, { ok: true, actor: { email: actor.email, role: actor.role }, ...state });
+    } catch {
+      return sendJson(res, 500, { ok: false, code: 'DB_ERROR', message: 'Erro ao carregar gestão de acessos.' });
+    }
+  }
+
+  if (route === '/admin/users' && req.method === 'POST') {
+    const actor = await requireAdminSession(baseUrl, origin, req, res);
+    if (!actor) return;
+    const body = await readJsonBody(req);
+    const result = await grantUserAccess({
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      targetEmail: body.email,
+      name: body.name,
+      role: body.role || 'OPERATOR',
+    });
+    return sendJson(res, result.status || 200, result);
+  }
+
+  if (route === '/admin/users' && req.method === 'PATCH') {
+    const actor = await requireAdminSession(baseUrl, origin, req, res);
+    if (!actor) return;
+    const body = await readJsonBody(req);
+    const result = await updateUserAccess({
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      targetEmail: body.email,
+      role: body.role,
+      status: body.status,
+    });
+    return sendJson(res, result.status || 200, result);
+  }
+
+  if (route === '/admin/requests/decide' && req.method === 'POST') {
+    const actor = await requireAdminSession(baseUrl, origin, req, res);
+    if (!actor) return;
+    const body = await readJsonBody(req);
+    const result = await decideAccessRequest({
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      requestId: body.requestId,
+      decision: body.decision,
+      role: body.role || 'OPERATOR',
+      reviewNote: body.reviewNote || '',
+    });
+    return sendJson(res, result.status || 200, result);
   }
 
   if (route === '/google' && (req.method === 'POST' || req.method === 'GET')) {
