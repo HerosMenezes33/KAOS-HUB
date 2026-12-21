@@ -105,6 +105,7 @@ function getParts(root) {
   const sub = document.querySelector('.kaos-wordmark__sub');
   const skull = document.getElementById('kaos-exploit-skull');
   const restricted = document.getElementById('kaos-restricted-seal');
+  const authCard = document.getElementById('kaos-auth-card');
   const signalBars = Array.from(document.querySelectorAll('.kaos-signal-bar'));
   const railPulse = document.getElementById('kaos-gate-rail-pulse');
   const googleBtn = document.getElementById('kaos-google-auth');
@@ -137,6 +138,7 @@ function getParts(root) {
     sub,
     skull,
     restricted,
+    authCard,
     signalBars,
     railPulse,
     googleBtn,
@@ -161,6 +163,7 @@ function resetAll(gsap, p) {
     p.sub,
     p.skull,
     p.restricted,
+    p.authCard,
     ...p.signalBars,
     p.railPulse,
     p.googleBtn,
@@ -185,7 +188,7 @@ function resetAll(gsap, p) {
     skewY: 0,
   });
   gsap.set(
-    [p.hubLetters, p.bridge, p.kicker, p.bar, p.sub, p.skull, p.restricted, p.googleBtn, p.requestBtn, p.googleArrow, p.requestIcon].filter(Boolean),
+    [p.hubLetters, p.bridge, p.kicker, p.bar, p.sub, p.skull, p.restricted, p.authCard, p.googleBtn, p.requestBtn, p.googleArrow, p.requestIcon].filter(Boolean),
     {
       clearProps: 'all',
       opacity: 1,
@@ -484,9 +487,10 @@ function buildV06Exploit(gsap, p) {
   intro.set(p.hubLetters, { opacity: 0, y: -34, scaleX: 1.24, scaleY: 0.68, rotation: (i) => (i % 2 === 0 ? -9 : 9) });
   if (p.bar) intro.set(p.bar, { scaleX: 0, opacity: 0 });
   intro.set([p.kicker, p.sub].filter(Boolean), { opacity: 0, x: -12 });
-  if (p.restricted) intro.set(p.restricted, { opacity: 0, x: 16, scale: 0.94 });
-  if (p.googleBtn) intro.set(p.googleBtn, { opacity: 0, y: 14, scale: 0.96 });
-  if (p.requestBtn) intro.set(p.requestBtn, { opacity: 0, y: 14, scaleX: 0.96, scaleY: 1.04 });
+  if (p.authCard) intro.set(p.authCard, { opacity: 0, y: 18, scale: 0.985 });
+  if (p.restricted) intro.set(p.restricted, { opacity: 0, y: -6, scale: 0.96 });
+  if (p.googleBtn) intro.set(p.googleBtn, { opacity: 0, y: 12, scale: 0.97 });
+  if (p.requestBtn) intro.set(p.requestBtn, { opacity: 0, y: 12, scaleX: 0.97, scaleY: 1.04 });
 
   // 1. SYFY kinetic drop & elastic slam on KA/OS
   intro
@@ -506,29 +510,32 @@ function buildV06Exploit(gsap, p) {
   const wordMeta = [p.kicker, p.sub].filter(Boolean);
   if (wordMeta.length) intro.to(wordMeta, { opacity: 1, x: 0, duration: 0.26, stagger: 0.04, ease: 'power2.out' }, 0.22);
 
-  // 3. Integrated ACCESS RESTRICTED + Exploit Skull synchronized pulse
+  // 3. Compact Auth Card settle + Integrated ACCESS RESTRICTED & Exploit Skull pulse
+  if (p.authCard) {
+    intro.to(p.authCard, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: 'back.out(1.4)', clearProps: 'transform' }, 0.16);
+  }
   if (p.restricted) {
-    intro.to(p.restricted, { opacity: 1, x: 0, scale: 1, duration: 0.34, ease: 'back.out(1.6)' }, 0.2);
+    intro.to(p.restricted, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: 'back.out(1.6)', clearProps: 'transform' }, 0.24);
   }
   if (p.skull) {
     intro
-      .to(p.skull, { scale: 1.2, rotation: -8, duration: 0.14, ease: 'power2.out' }, 0.36)
+      .to(p.skull, { scale: 1.18, rotation: -8, duration: 0.14, ease: 'power2.out' }, 0.36)
       .to(p.skull, { scale: 1, rotation: 0, duration: 0.42, ease: 'elastic.out(1.2, 0.42)' }, 0.5);
   }
 
   // 4. Rail energy sweep + Coordinated Buttons Entrance (Google -> Request Access)
   if (p.railPulse) {
-    intro.fromTo(p.railPulse, { x: -180, opacity: 0.9 }, { x: 740, opacity: 0, duration: 0.58, ease: 'power2.inOut' }, 0.24);
+    intro.fromTo(p.railPulse, { x: -140, opacity: 0.9 }, { x: 380, opacity: 0, duration: 0.54, ease: 'power2.inOut' }, 0.28);
   }
   if (p.googleBtn) {
     intro.to(p.googleBtn, {
       opacity: 1,
       y: 0,
       scale: 1,
-      duration: 0.42,
-      ease: 'back.out(1.65)',
+      duration: 0.4,
+      ease: 'back.out(1.55)',
       clearProps: 'scale',
-    }, 0.26);
+    }, 0.28);
   }
   if (p.requestBtn) {
     intro.to(p.requestBtn, {
@@ -536,10 +543,10 @@ function buildV06Exploit(gsap, p) {
       y: 0,
       scaleX: 1,
       scaleY: 1,
-      duration: 0.42,
-      ease: 'back.out(1.65)',
+      duration: 0.4,
+      ease: 'back.out(1.6)',
       clearProps: 'scaleX,scaleY',
-    }, 0.345);
+    }, 0.37);
   }
 
   // ----- PHASE 2: LIVING CONTINUOUS LOOP (LOGO & HUB ALWAYS VISIBLE & BONDED) -----
@@ -589,7 +596,7 @@ function buildV06Exploit(gsap, p) {
 
   // Beat D: Rail pulse -> Synchronized Button Idle Micro-Sheen (stable hitbox, zero layout shift)
   if (p.railPulse) {
-    loop.fromTo(p.railPulse, { x: -180, opacity: 0.88 }, { x: 860, opacity: 0, duration: 0.78, ease: 'power2.inOut' }, '-=0.36');
+    loop.fromTo(p.railPulse, { x: -140, opacity: 0.88 }, { x: 380, opacity: 0, duration: 0.68, ease: 'power2.inOut' }, '-=0.36');
   }
   if (p.googleSheen) {
     loop.fromTo(p.googleSheen, { xPercent: -130, opacity: 0.9 }, { xPercent: 340, opacity: 0, duration: 0.72, ease: 'power2.inOut' }, '-=0.52');
@@ -630,7 +637,7 @@ const BUILDERS = {
 };
 
 // ==========================================================================
-// BUTTON HOVER (MAGNETIC + ELASTIC) & CLICK (SQUASH & STRETCH) ENGINE
+// BUTTON HOVER (STABLE HITBOX + ELASTIC) & CLICK (SQUASH & STRETCH) ENGINE
 // ==========================================================================
 function attachButtonInteractions(gsap, getIsPaused) {
   const buttons = [
@@ -639,7 +646,6 @@ function attachButtonInteractions(gsap, getIsPaused) {
   ].filter(Boolean);
 
   if (!gsap || buttons.length === 0) return;
-  const finePointer = window.matchMedia('(pointer: fine)');
 
   for (const btn of buttons) {
     if (btn.dataset.motionBound === '1') continue;
@@ -647,37 +653,23 @@ function attachButtonInteractions(gsap, getIsPaused) {
 
     const pulseRing = btn.querySelector('.kaos-btn-pulse');
     const sheen = btn.querySelector('.kaos-btn-sheen');
-    const quickX = gsap.quickTo(btn, 'x', { duration: 0.26, ease: 'power3.out' });
-    const quickY = gsap.quickTo(btn, 'y', { duration: 0.26, ease: 'power3.out' });
+    const isGoogleBtn = btn.id === 'kaos-google-auth';
 
     btn.addEventListener('pointerenter', () => {
       if (getIsPaused() || btn.disabled) return;
-      gsap.to(btn, { scale: 1.018, duration: 0.26, ease: 'back.out(2.2)', overwrite: 'auto' });
+      gsap.to(btn, { scale: 1.014, duration: 0.24, ease: 'back.out(2)', overwrite: 'auto' });
       if (sheen) {
-        gsap.fromTo(sheen, { xPercent: -130, opacity: 0.9 }, { xPercent: 340, opacity: 0, duration: 0.56, ease: 'power2.out', overwrite: true });
+        gsap.fromTo(sheen, { xPercent: -130, opacity: 0.85 }, { xPercent: 340, opacity: 0, duration: 0.54, ease: 'power2.out', overwrite: true });
       }
-    });
-
-    btn.addEventListener('pointermove', (e) => {
-      if (getIsPaused() || btn.disabled || !finePointer.matches) return;
-      const rect = btn.getBoundingClientRect();
-      const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-      const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-      quickX(Math.max(-3.5, Math.min(3.5, relX * 3.5)));
-      quickY(Math.max(-2, Math.min(2, relY * 2)));
     });
 
     btn.addEventListener('pointerleave', () => {
-      quickX(0);
-      quickY(0);
       if (!getIsPaused()) {
-        gsap.to(btn, { scale: 1, scaleX: 1, scaleY: 1, duration: 0.42, ease: 'elastic.out(1.1, 0.5)', overwrite: 'auto' });
+        gsap.to(btn, { scale: 1, scaleX: 1, scaleY: 1, duration: 0.4, ease: 'elastic.out(1.1, 0.5)', overwrite: 'auto' });
       } else {
-        gsap.set(btn, { x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 });
+        gsap.set(btn, { scale: 1, scaleX: 1, scaleY: 1 });
       }
     });
-
-    const isGoogleBtn = btn.id === 'kaos-google-auth';
 
     btn.addEventListener('pointerdown', () => {
       if (getIsPaused() || btn.disabled) return;
@@ -685,10 +677,10 @@ function attachButtonInteractions(gsap, getIsPaused) {
         // Uniform scale preserves the official 4-color Google logo geometry without distortion
         gsap.to(btn, { scale: 0.975, duration: 0.08, ease: 'power2.out', overwrite: 'auto' });
       } else {
-        gsap.to(btn, { scaleX: 1.032, scaleY: 0.93, duration: 0.08, ease: 'power2.out', overwrite: 'auto' });
+        gsap.to(btn, { scaleX: 1.028, scaleY: 0.94, duration: 0.08, ease: 'power2.out', overwrite: 'auto' });
       }
       if (pulseRing) {
-        gsap.fromTo(pulseRing, { opacity: 0.78, scale: 0.98 }, { opacity: 0, scale: 1.045, duration: 0.38, ease: 'power2.out', overwrite: true });
+        gsap.fromTo(pulseRing, { opacity: 0.72, scale: 0.985 }, { opacity: 0, scale: 1.035, duration: 0.36, ease: 'power2.out', overwrite: true });
       }
     });
 

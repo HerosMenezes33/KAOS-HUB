@@ -4,19 +4,17 @@
   </a>
 </p>
 
-<p align="center">
-  <img src="./assets/branding/header-title.svg" alt="KAOS HUB — Private Ecosystem Gateway V3.1" width="100%" />
-</p>
+# KAOS HUB
 
 <p align="center">
   <a href="https://kaoshub.com.br" target="_blank" rel="noopener noreferrer">
     <img src="https://img.shields.io/badge/PRODU%C3%87%C3%83O-kaoshub.com.br-FEDD02?style=for-the-badge&logo=vercel&logoColor=070B12&labelColor=070B12" alt="Produção kaoshub.com.br" />
   </a>
-  <img src="https://img.shields.io/badge/VERS%C3%83O-V3.1_EXPLOIT-FEDD02?style=for-the-badge&labelColor=070B12" alt="Versão V3.1 Exploit" />
+  <img src="https://img.shields.io/badge/VERS%C3%83O-V07_MINIMAL-FEDD02?style=for-the-badge&labelColor=070B12" alt="KAOS HUB V07 Minimal Private Access" />
   <img src="https://img.shields.io/badge/DEPLOY-VERCEL_AUTO-F8FAFC?style=for-the-badge&logo=vercel&logoColor=F8FAFC&labelColor=070B12" alt="Vercel Auto Deploy" />
   <img src="https://img.shields.io/badge/DATABASE-NEON_POSTGRESQL-34D399?style=for-the-badge&logo=postgresql&logoColor=34D399&labelColor=070B12" alt="Neon PostgreSQL" />
   <img src="https://img.shields.io/badge/AUTH-GOOGLE_OAUTH_2.0-38BDF8?style=for-the-badge&logo=google&logoColor=38BDF8&labelColor=070B12" alt="Google OAuth 2.0" />
-  <img src="https://img.shields.io/badge/ACESSO-OWNER_RBAC-F43F5E?style=for-the-badge&labelColor=070B12" alt="OWNER RBAC" />
+  <img src="https://img.shields.io/badge/ACESSO-ADM_RBAC-F43F5E?style=for-the-badge&labelColor=070B12" alt="ADM RBAC" />
 </p>
 
 <p align="center">
@@ -27,11 +25,11 @@
 
 O **KAOS HUB** é o portal oficial de entrada e gateway privado do **KAOS HUB — Independent Technology Lab**, publicado em **[kaoshub.com.br](https://kaoshub.com.br)**.
 
-Projetado com identidade **Retro-Tech Dark (`#050608` + `#FEDD02`)** e animação exclusiva **V06 — Exploit** sobre o logotipo original `KA/OS.` vetorizado em 13 peças independentes, o KAOS HUB combina autenticação **Google OAuth 2.0** via **Neon Auth**, controle de acesso **fail-closed** (`KAOS_HUB_ALLOWED_EMAILS`), fluxo de **Request Access** e um **Painel de Gerenciamento de Acessos (`OWNER` / `ADMIN` / `OPERATOR`)** persistido em **Neon PostgreSQL**.
+Projetado com identidade **Retro-Tech Dark (`#050608` + `#FEDD02`)** e animação exclusiva **V06 — Exploit** sobre o logotipo original `KA/OS.` vetorizado em 13 peças independentes, o KAOS HUB combina autenticação **Google OAuth 2.0** via **Neon Auth**, autorização de acesso validada no servidor, fluxo de **Request Access** e um **Painel de Gerenciamento de Acessos (`ADM`, `COLABORADOR` e `CONVIDADO`)** persistido em **Neon PostgreSQL**.
 
-- **Estágio atual:** Produção ativa (`V3.1`) com deploy automático contínuo (`main` → Vercel).
+- **Estágio atual:** Produção ativa (**V07 — Minimal Private Access** com animação V06 Exploit) e deploy automático contínuo (`main` → Vercel).
 - **Exclusividade visual:** único componente do ecossistema KAOS com banner institucional animado (`V06 Exploit`).
-- **Privacidade & Isolamento:** sem redirecionamento automático para o KAOS Atlas ou outros projetos; contas fora da allowlist/DB são bloqueadas no backend.
+- **Privacidade & Isolamento:** sem redirecionamento automático para o KAOS Atlas ou outros projetos; a central exige sessão Google válida e cadastro ativo no banco.
 
 <p align="center">
   <img src="./assets/branding/divider.svg" alt="Infraestrutura" width="100%" />
@@ -48,7 +46,7 @@ Projetado com identidade **Retro-Tech Dark (`#050608` + `#FEDD02`)** e animaçã
       <ul>
         <li><strong>Aplicação pública:</strong> <a href="https://kaoshub.com.br">https://kaoshub.com.br</a></li>
         <li><strong>Ambiente:</strong> Production (<code>main</code> com deploy automático via GitHub)</li>
-        <li><strong>Runtime:</strong> Serverless Functions ESM (<code>api/auth.mjs</code> + <code>api/db.mjs</code>) com rewrite <code>/api/auth/*</code></li>
+        <li><strong>Runtime:</strong> Serverless Functions ESM (<code>api/auth.mjs</code> e <code>tools/access-db.mjs</code>) com rewrite <code>/api/auth/*</code></li>
         <li><strong>Segurança HTTP:</strong> <code>nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code>, TLS 1.3</li>
       </ul>
     </td>
@@ -58,25 +56,21 @@ Projetado com identidade **Retro-Tech Dark (`#050608` + `#FEDD02`)** e animaçã
       </p>
       <ul>
         <li><strong>Autenticação:</strong> Neon Auth (BetterAuth) + Google OAuth 2.0 (PKCE, cookies <code>HttpOnly</code> same-origin)</li>
-        <li><strong>Banco de dados:</strong> Neon PostgreSQL serverless (<code>@neondatabase/serverless</code>)</li>
+        <li><strong>Banco de dados:</strong> Neon PostgreSQL serverless (<code>pg</code>)</li>
         <li><strong>Tabelas RBAC:</strong> <code>hub_users</code>, <code>hub_access_requests</code> e <code>hub_audit_logs</code></li>
-        <li><strong>Política:</strong> <em>fail-closed</em> — <code>OWNER</code> protegido contra revogação ou rebaixamento</li>
+        <li><strong>Política:</strong> <em>fail-closed</em> — somente <code>ADM</code> administra usuários</li>
       </ul>
     </td>
   </tr>
 </table>
 
-<p align="center">
-  <img src="./assets/documentation/architecture.svg" alt="KAOS HUB Architecture Diagram" width="100%" />
-</p>
-
 ```mermaid
 flowchart LR
   U["Operador (Browser)"] -->|"Sign in with Google / Request Access"| V["Vercel Edge &amp; Serverless<br/>kaoshub.com.br/api/auth/*"]
   V -->|"OAuth 2.0 + PKCE"| NA["Neon Auth<br/>Google Identity"]
-  V -->|"SQL Serverless"| DB[("Neon PostgreSQL<br/>hub_users · requests · audit")]
-  V -->|"OWNER / ADMIN"| P["Painel Interno KAOS HUB<br/>Gestão de Acessos"]
-  V -->|"Não Autorizado"| B["403 ACCESS DENIED<br/>Exploit Guard"]
+  V -->|"PostgreSQL com TLS"| DB[("Neon PostgreSQL<br/>hub_users · requests · audit")]
+  V -->|"ADM ativo"| P["Painel Interno KAOS HUB<br/>Gestão de Acessos"]
+  V -->|"Não Autorizado"| B["Acesso negado"]
 ```
 
 <p align="center">
@@ -103,15 +97,15 @@ flowchart LR
 ## Recursos Implementados
 
 - **Motion Branding V06 Exploit:** coreografia automática e contínua em GSAP das 13 peças originais de `brand/kaos-logo-parts.svg`, controle acessível de pausa/reprodução (WCAG 2.2.2), pausa em `visibilitychange` e fallback estático para `prefers-reduced-motion`.
-- **Gateway Privado (`Sign in with Google` + `Request Access`):** selo `ACCESS RESTRICTED | EXPLOIT GUARD` com caveira vetorial Exploit e modal `<dialog>` nativo acessível conectado ao Neon PostgreSQL.
-- **Painel de Gerenciamento de Acessos (`OWNER` / `ADMIN`):** KPIs, concessão direta por e-mail/papel, aprovação/recusa de solicitações pendentes, promoção/revogação de usuários e trilha de auditoria.
+- **Gateway Privado (`Sign in with Google` + `Request Access`):** selo `ACCESS RESTRICTED` com caveira vetorial Exploit e modal `<dialog>` nativo acessível conectado ao Neon PostgreSQL.
+- **Painel de Gerenciamento de Acessos (`ADM`):** KPIs, concessão direta por e-mail/papel, aprovação/recusa de solicitações pendentes, promoção/revogação de usuários e trilha de auditoria.
 - **Kit Standalone do Logo:** disponível em `brand/kaos-logo-exploit-standalone/` (HTML offline autocontido, SVG puro, PNG 1024px e GIFs 30 FPS).
 
 ## Estrutura & Assets Institucionais
 
 ```text
 KAOS-HUB/
-├── index.html & styles.css            # Entrada de produção (V06 Exploit + Access Control V3.1)
+├── index.html & styles.css            # Entrada de produção (V07 Minimal Private Access + V06 Exploit)
 ├── api/
 │   ├── auth.mjs                       # Proxy OAuth 2.0, RBAC e endpoints /api/auth/*
 │   └── db.mjs                         # Schema e operações Neon PostgreSQL
@@ -133,14 +127,16 @@ KAOS-HUB/
 ## Execução Local & Variáveis
 
 ```powershell
-npm install
+npm ci
+npm test
+npm run build
 node tools/dev-server.mjs
 ```
 
 Variáveis configuradas apenas no ambiente seguro da Vercel (nunca versionadas):
 - `NEON_AUTH_BASE_URL` — provedor Neon Auth
 - `DATABASE_URL` — banco Neon PostgreSQL
-- `KAOS_HUB_ALLOWED_EMAILS` — e-mails `OWNER` autorizados (*fail-closed* se ausente)
+- `KAOS_HUB_ORIGIN` define a origem exata cadastrada no Neon Auth para o retorno OAuth.
 
 <p align="center">
   <sub><strong>KAOS HUB — Independent Technology Lab</strong> · <a href="https://kaoshub.com.br">kaoshub.com.br</a> · <a href="https://github.com/HerosMenezes33">Perfil Institucional</a></sub>

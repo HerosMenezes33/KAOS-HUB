@@ -48,44 +48,39 @@
 
   <main class="kaos-main" id="kaos-main">
     <!-- ================================================================
-         PUBLIC ACCESS GATE — V06 EXPLOIT CLEAN EDITION (704 x ~316px)
+         PUBLIC ACCESS GATE — KAOS HUB V07 MINIMAL PRIVATE ACCESS
          ================================================================ -->
-    <section class="kaos-gate" id="kaos-gate-card" aria-labelledby="kaos-gate-title">
+    <section class="kaos-public-stage" id="kaos-gate-card" aria-labelledby="kaos-gate-title">
       <h1 class="sr-only" id="kaos-gate-title">KAOS HUB</h1>
-      <div class="kaos-gate__accent" aria-hidden="true"></div>
-      <span class="kaos-gate__corner kaos-gate__corner--tl" aria-hidden="true"></span>
-      <span class="kaos-gate__corner kaos-gate__corner--tr" aria-hidden="true"></span>
-      <span class="kaos-gate__corner kaos-gate__corner--bl" aria-hidden="true"></span>
-      <span class="kaos-gate__corner kaos-gate__corner--br" aria-hidden="true"></span>
 
-      <!-- Upper Horizontal Band: Brand Lockup (Left) + Integrated Access Restricted (Right) -->
-      <div class="kaos-gate__hero">
-        <div class="kaos-brand-lockup">
-          <div class="kaos-emblem-wrap">
-            <div class="kaos-emblem-aura" id="kaos-emblem-aura" aria-hidden="true"></div>
-            <div class="kaos-emblem-ripple" id="kaos-ripple-1" aria-hidden="true"></div>
-            <div class="kaos-emblem-ripple" id="kaos-ripple-2" aria-hidden="true"></div>
-            <div id="kaos-emblem-slot" class="kaos-emblem-slot">
-              <noscript>
-                <img src="/assets/kaos-mark.png" alt="Logotipo oficial KAOS" width="116" height="116">
-              </noscript>
-            </div>
-          </div>
-
-          <div class="kaos-brand-bridge" id="kaos-brand-bridge" aria-hidden="true"></div>
-
-          <div class="kaos-wordmark" aria-label="KAOS HUB">
-            <span class="kaos-wordmark__kicker">KAOS ECOSYSTEM</span>
-            <span class="kaos-wordmark__hub" aria-hidden="true">
-              <span class="kaos-wordmark__letter">H</span><span class="kaos-wordmark__letter">U</span><span class="kaos-wordmark__letter">B</span>
-            </span>
+      <!-- Independent Floating Animated Logo (KA/OS | HUB directly on approved backdrop) -->
+      <div class="kaos-brand-lockup" aria-label="KAOS HUB">
+        <div class="kaos-emblem-wrap">
+          <div class="kaos-emblem-aura" id="kaos-emblem-aura" aria-hidden="true"></div>
+          <div class="kaos-emblem-ripple" id="kaos-ripple-1" aria-hidden="true"></div>
+          <div class="kaos-emblem-ripple" id="kaos-ripple-2" aria-hidden="true"></div>
+          <div id="kaos-emblem-slot" class="kaos-emblem-slot">
+            <noscript>
+              <img src="/assets/kaos-mark.png" alt="Logotipo oficial KAOS" width="88" height="88">
+            </noscript>
           </div>
         </div>
 
-        <!-- Integrated ACCESS RESTRICTED indicator with Exploit Skull -->
-        <div class="kaos-restricted" id="kaos-restricted-seal" role="status" aria-label="Access Restricted">
+        <div class="kaos-brand-bridge" id="kaos-brand-bridge" aria-hidden="true"></div>
+
+        <div class="kaos-wordmark" aria-hidden="true">
+          <span class="kaos-wordmark__hub">
+            <span class="kaos-wordmark__letter">H</span><span class="kaos-wordmark__letter">U</span><span class="kaos-wordmark__letter">B</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Compact Minimal Vertical Auth Card (360px, content-driven height) -->
+      <div class="kaos-auth-card" id="kaos-auth-card">
+        <!-- Integrated ACCESS RESTRICTED Header -->
+        <header class="kaos-restricted" id="kaos-restricted-seal" role="status" aria-label="Access Restricted">
           <span class="kaos-exploit-skull" id="kaos-exploit-skull" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="0 0 32 32" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M16 2.5C9.4 2.5 4.5 7.2 4.5 13.7C4.5 17.5 6.4 20.6 9.2 22.4V26.4C9.2 27.5 10.1 28.4 11.2 28.4H20.8C21.9 28.4 22.8 27.5 22.8 26.4V22.4C25.6 20.6 27.5 17.5 27.5 13.7C27.5 7.2 22.6 2.5 16 2.5Z" fill="#FEDD02"/>
               <path d="M9.1 13.2L14.2 14.5L13.1 18.2H9.6L9.1 13.2Z" fill="#070B12"/>
               <path d="M22.9 13.2L17.8 14.5L18.9 18.2H22.4L22.9 13.2Z" fill="#070B12"/>
@@ -97,75 +92,75 @@
             </svg>
           </span>
           <span class="kaos-restricted__title">ACCESS RESTRICTED</span>
+        </header>
+
+        <!-- Hairline Divider Rail -->
+        <div class="kaos-gate__rail" aria-hidden="true">
+          <span class="kaos-gate__rail-pulse" id="kaos-gate-rail-pulse"></span>
         </div>
-      </div>
 
-      <!-- Synchronized Architectural Divider Rail -->
-      <div class="kaos-gate__rail" aria-hidden="true">
-        <span class="kaos-gate__rail-pulse" id="kaos-gate-rail-pulse"></span>
-      </div>
-
-      <!-- Authentication Actions Area -->
-      <div class="kaos-auth-panel">
-        <div class="kaos-denied-box" id="kaos-denied-box" hidden role="alert">
-          <div class="kaos-denied-box__head">
-            <span class="kaos-denied-box__badge">ACCESS DENIED</span>
-            <button type="button" class="kaos-signout-btn" id="kaos-denied-signout">Trocar conta</button>
+        <!-- Authentication Actions Area -->
+        <div class="kaos-auth-panel">
+          <div class="kaos-denied-box" id="kaos-denied-box" hidden role="alert">
+            <div class="kaos-denied-box__head">
+              <span class="kaos-denied-box__badge">ACCESS DENIED</span>
+              <button type="button" class="kaos-signout-btn" id="kaos-denied-signout">Trocar conta</button>
+            </div>
+            <span class="kaos-denied-box__email" id="kaos-denied-email">—</span>
+            <p class="kaos-denied-box__msg" id="kaos-denied-msg">Conta Google não autorizada.</p>
+            <button type="button" class="kaos-request-btn kaos-request-btn--inline" id="kaos-denied-request-btn">
+              <span class="kaos-request-btn__icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="7.2" cy="10" r="3.4"/>
+                  <path d="M10.8 10h7M15 10v2.6M17.8 10v2"/>
+                </svg>
+              </span>
+              <span class="kaos-request-btn__label">Request Access</span>
+            </button>
           </div>
-          <span class="kaos-denied-box__email" id="kaos-denied-email">—</span>
-          <p class="kaos-denied-box__msg" id="kaos-denied-msg">Conta Google não autorizada.</p>
-          <button type="button" class="kaos-request-btn kaos-request-btn--inline" id="kaos-denied-request-btn">
-            <span class="kaos-request-btn__icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="7.2" cy="10" r="3.4"/>
-                <path d="M10.8 10h7M15 10v2.6M17.8 10v2"/>
-              </svg>
-            </span>
-            <span class="kaos-request-btn__label">Request Access</span>
-          </button>
+
+          <div class="kaos-auth-actions" id="kaos-auth-actions">
+            <!-- Button 01: SIGN IN WITH GOOGLE (Dark Graphite + Official 4-Color G) -->
+            <button type="button" class="kaos-google-btn" id="kaos-google-auth">
+              <span class="kaos-btn-sheen" aria-hidden="true"></span>
+              <span class="kaos-btn-pulse" aria-hidden="true"></span>
+              <span class="kaos-google-btn__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18A10.99 10.99 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+              </span>
+              <span class="kaos-google-btn__label">Sign in with Google</span>
+              <span class="kaos-google-btn__arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 8h10M9.5 4.2L13.3 8l-3.8 3.8"/>
+                </svg>
+              </span>
+            </button>
+
+            <!-- Button 02: REQUEST ACCESS (Institutional KAOS Yellow + Jet Black) -->
+            <button type="button" class="kaos-request-btn" id="kaos-request-access-btn">
+              <span class="kaos-btn-sheen kaos-btn-sheen--dark" aria-hidden="true"></span>
+              <span class="kaos-btn-pulse kaos-btn-pulse--dark" aria-hidden="true"></span>
+              <span class="kaos-request-btn__icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="7" cy="10" r="3.4"/>
+                  <path d="M10.6 10h7.2M15 10v2.6M17.8 10v2"/>
+                </svg>
+              </span>
+              <span class="kaos-request-btn__label">Request Access</span>
+              <span class="kaos-request-btn__arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4.5 11.5l7-7M6 4.5h5.5V10"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <p class="kaos-auth-status" id="kaos-auth-status" role="status" aria-live="polite" hidden></p>
         </div>
-
-        <div class="kaos-auth-actions" id="kaos-auth-actions">
-          <!-- Primary: SIGN IN WITH GOOGLE (Exploit Dark Graphite + Subtle Border + Official 4-Color G) -->
-          <button type="button" class="kaos-google-btn" id="kaos-google-auth">
-            <span class="kaos-btn-sheen" aria-hidden="true"></span>
-            <span class="kaos-btn-pulse" aria-hidden="true"></span>
-            <span class="kaos-google-btn__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09a6.97 6.97 0 0 1 0-4.18V7.07H2.18A10.99 10.99 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-              </svg>
-            </span>
-            <span class="kaos-google-btn__label">Sign in with Google</span>
-            <span class="kaos-google-btn__arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 8h10M9.5 4.2L13.3 8l-3.8 3.8"/>
-              </svg>
-            </span>
-          </button>
-
-          <!-- Secondary: REQUEST ACCESS (Institutional KAOS Yellow + Jet Black) -->
-          <button type="button" class="kaos-request-btn" id="kaos-request-access-btn">
-            <span class="kaos-btn-sheen kaos-btn-sheen--dark" aria-hidden="true"></span>
-            <span class="kaos-btn-pulse kaos-btn-pulse--dark" aria-hidden="true"></span>
-            <span class="kaos-request-btn__icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="7" cy="10" r="3.4"/>
-                <path d="M10.6 10h7.2M15 10v2.6M17.8 10v2"/>
-              </svg>
-            </span>
-            <span class="kaos-request-btn__label">Request Access</span>
-            <span class="kaos-request-btn__arrow" aria-hidden="true">
-              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4.5 11.5l7-7M6 4.5h5.5V10"/>
-              </svg>
-            </span>
-          </button>
-        </div>
-
-        <p class="kaos-auth-status" id="kaos-auth-status" role="status" aria-live="polite" hidden></p>
       </div>
     </section>
 

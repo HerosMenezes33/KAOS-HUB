@@ -247,7 +247,8 @@ body.is-authenticated .kaos-sr-motion-btn {
 }
 
 /* ==========================================================================
-   MAIN STAGE & CLEAN EDITION PUBLIC ACCESS GATE (680-720 x 300-330px)
+   MAIN STAGE — KAOS HUB V07 MINIMAL PRIVATE ACCESS
+   Floating KA/OS | HUB Lockup (240-280px) + Compact Vertical Card (360px)
    ========================================================================== */
 .kaos-main {
   position: relative;
@@ -256,7 +257,7 @@ body.is-authenticated .kaos-sr-motion-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(18px, 3vh, 36px) clamp(16px, 3.6vw, 32px);
+  padding: clamp(20px, 4vh, 44px) 16px clamp(28px, 6vh, 64px);
 }
 
 body.is-authenticated .kaos-main {
@@ -265,102 +266,56 @@ body.is-authenticated .kaos-main {
   justify-content: stretch;
 }
 
-.kaos-gate {
+.kaos-public-stage {
   position: relative;
-  width: min(704px, 100%);
-  min-height: 306px;
-  border-radius: 18px;
-  background:
-    linear-gradient(155deg, rgba(16, 21, 31, 0.9) 0%, rgba(10, 13, 20, 0.93) 56%, rgba(8, 11, 17, 0.95) 100%);
-  border: 1px solid rgba(254, 221, 2, 0.22);
-  box-shadow:
-    0 24px 68px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-    0 1px 0 rgba(254, 221, 2, 0.14) inset;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  padding: 32px 36px 30px;
+  width: min(360px, 100%);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 28px;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-/* Subtle top hairline accent */
-.kaos-gate__accent {
-  position: absolute;
-  top: 0;
-  left: 16%;
-  right: 16%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(254, 221, 2, 0.85), transparent);
-  opacity: 0.82;
-  pointer-events: none;
-}
-
-/* 4 Precision Yellow Corner Reticles */
-.kaos-gate__corner {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  pointer-events: none;
-  border-color: rgba(254, 221, 2, 0.68);
-  border-style: solid;
-}
-.kaos-gate__corner--tl { top: 10px; left: 10px; border-width: 1.8px 0 0 1.8px; border-top-left-radius: 4px; }
-.kaos-gate__corner--tr { top: 10px; right: 10px; border-width: 1.8px 1.8px 0 0; border-top-right-radius: 4px; }
-.kaos-gate__corner--bl { bottom: 10px; left: 10px; border-width: 0 0 1.8px 1.8px; border-bottom-left-radius: 4px; }
-.kaos-gate__corner--br { bottom: 10px; right: 10px; border-width: 0 1.8px 1.8px 0; border-bottom-right-radius: 4px; }
-
-/* Upper Horizontal Hero Band */
-.kaos-gate__hero {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  width: 100%;
-  min-height: 120px;
+  gap: 28px;
 }
 
+/* Independent Floating Animated Logo (no box, card, border or clip) */
 .kaos-brand-lockup {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 20px;
-  flex: 1 1 auto;
-  min-width: 0;
+  justify-content: center;
+  gap: 16px;
+  overflow: visible;
+  user-select: none;
 }
 
 .kaos-emblem-wrap {
   position: relative;
-  width: 116px;
-  height: 116px;
+  width: 88px;
+  height: 88px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
+  overflow: visible;
 }
 
 .kaos-emblem-slot {
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
 .kaos-emblem-aura {
   position: absolute;
-  inset: -14%;
+  inset: -18%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(254, 221, 2, 0.2) 0%, rgba(254, 221, 2, 0.04) 48%, transparent 72%);
+  background: radial-gradient(circle, rgba(254, 221, 2, 0.22) 0%, rgba(254, 221, 2, 0.05) 48%, transparent 72%);
   pointer-events: none;
   will-change: transform, opacity;
 }
 
 .kaos-emblem-ripple {
   position: absolute;
-  inset: 4%;
+  inset: 2%;
   border-radius: 50%;
-  border: 1.8px solid rgba(254, 221, 2, 0.65);
+  border: 1.6px solid rgba(254, 221, 2, 0.62);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
@@ -381,30 +336,17 @@ body.is-authenticated .kaos-main {
 
 .kaos-brand-bridge {
   width: 2px;
-  height: 76px;
+  height: 58px;
   border-radius: 99px;
-  background: linear-gradient(180deg, transparent, rgba(254, 221, 2, 0.9), transparent);
+  background: linear-gradient(180deg, transparent, rgba(254, 221, 2, 0.92), transparent);
   flex: 0 0 auto;
   will-change: transform, opacity;
 }
 
 .kaos-wordmark {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 5px;
+  display: inline-flex;
+  align-items: center;
   user-select: none;
-}
-
-.kaos-wordmark__kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.24em;
-  color: rgba(254, 221, 2, 0.9);
-  text-transform: uppercase;
-  line-height: 1;
 }
 
 .kaos-wordmark__hub {
@@ -412,12 +354,12 @@ body.is-authenticated .kaos-main {
   align-items: baseline;
   gap: 0.03em;
   font-family: var(--font-display);
-  font-size: 64px;
+  font-size: 54px;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   line-height: 0.86;
   color: var(--kaos-text);
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
 }
 
 .kaos-wordmark__letter {
@@ -426,53 +368,70 @@ body.is-authenticated .kaos-main {
   will-change: transform, opacity;
 }
 
-/* Integrated ACCESS RESTRICTED Indicator (compact inline element, not a bulky box card) */
+/* Compact Minimal Vertical Auth Card (360px wide, content-driven height) */
+.kaos-auth-card {
+  position: relative;
+  width: 100%;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(16, 21, 30, 0.88) 0%, rgba(10, 14, 21, 0.92) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, 0.62),
+    0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  isolation: isolate;
+}
+
+/* Integrated ACCESS RESTRICTED Form Header (no inner card/pill) */
 .kaos-restricted {
   position: relative;
-  flex: 0 0 auto;
-  display: inline-flex;
+  width: 100%;
+  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 14px 9px 11px;
-  border-radius: 999px;
-  background: rgba(254, 221, 2, 0.075);
-  border: 1px solid rgba(254, 221, 2, 0.3);
-  align-self: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 0 16px;
   will-change: transform, opacity;
 }
 
 .kaos-exploit-skull {
-  width: 24px;
-  height: 24px;
+  width: 19px;
+  height: 19px;
   flex: 0 0 auto;
   display: inline-grid;
   place-items: center;
   color: var(--kaos-yellow);
-  filter: drop-shadow(0 0 6px rgba(254, 221, 2, 0.35));
+  filter: drop-shadow(0 0 6px rgba(254, 221, 2, 0.34));
   will-change: transform, opacity;
 }
 
 .kaos-exploit-skull svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
 }
 
 .kaos-restricted__title {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.2em;
   color: var(--kaos-yellow);
   line-height: 1;
   white-space: nowrap;
 }
 
-/* Synchronized Horizontal Divider Rail */
+/* Refined Hairline Divider with Subtle Motion Energy Sweep */
 .kaos-gate__rail {
   position: relative;
   width: 100%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.22) 15%, rgba(254, 221, 2, 0.28) 50%, rgba(148, 163, 184, 0.22) 85%, transparent);
+  margin-bottom: 18px;
+  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.2) 18%, rgba(254, 221, 2, 0.26) 50%, rgba(148, 163, 184, 0.2) 82%, transparent);
   overflow: hidden;
 }
 
@@ -480,40 +439,40 @@ body.is-authenticated .kaos-main {
   position: absolute;
   top: 0;
   left: 0;
-  width: 160px;
+  width: 110px;
   height: 100%;
   background: linear-gradient(90deg, transparent, var(--kaos-yellow), transparent);
-  transform: translateX(-180px);
+  transform: translateX(-140px);
   opacity: 0;
   will-change: transform, opacity;
 }
 
 /* ==========================================================================
-   SIDE-BY-SIDE EXPLOIT AUTH BUTTONS + MOTION LAYERS
+   VERTICAL AUTH BUTTONS + MOTION LAYERS (48px, 8px radius, 12px gap)
    ========================================================================== */
 .kaos-auth-panel {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .kaos-auth-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   width: 100%;
 }
 
-/* Shared button mechanics: compact 48px Clean Edition height, stable hitbox */
+/* Shared button geometry: 48px height, 8px radius, full width, stable hitbox */
 .kaos-google-btn,
 .kaos-request-btn {
   appearance: none;
   position: relative;
   width: 100%;
   height: 48px;
-  padding: 0 18px;
-  border-radius: 11px;
+  padding: 0 16px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -527,15 +486,14 @@ body.is-authenticated .kaos-main {
   transition:
     border-color 180ms ease-out,
     box-shadow 200ms ease-out,
-    background-color 180ms ease-out,
-    filter 180ms ease-out;
+    background-color 180ms ease-out;
 }
 
 .kaos-btn-sheen {
   position: absolute;
   inset: -4px auto -4px -55%;
   width: 46%;
-  background: linear-gradient(108deg, transparent 15%, rgba(254, 221, 2, 0.24) 50%, transparent 85%);
+  background: linear-gradient(108deg, transparent 15%, rgba(254, 221, 2, 0.2) 50%, transparent 85%);
   transform: translateX(-120%) skewX(-18deg);
   pointer-events: none;
   z-index: 0;
@@ -543,14 +501,14 @@ body.is-authenticated .kaos-main {
 }
 
 .kaos-btn-sheen--dark {
-  background: linear-gradient(108deg, transparent 15%, rgba(255, 255, 255, 0.45) 50%, transparent 85%);
+  background: linear-gradient(108deg, transparent 15%, rgba(255, 255, 255, 0.44) 50%, transparent 85%);
 }
 
 .kaos-btn-pulse {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 2px solid rgba(254, 221, 2, 0.8);
+  border: 1.8px solid rgba(254, 221, 2, 0.72);
   opacity: 0;
   pointer-events: none;
   z-index: 0;
@@ -558,44 +516,29 @@ body.is-authenticated .kaos-main {
 }
 
 .kaos-btn-pulse--dark {
-  border-color: rgba(7, 11, 18, 0.55);
+  border-color: rgba(7, 11, 18, 0.5);
 }
 
-/* 06.1 — SIGN IN WITH GOOGLE: Dark Graphite + Subtle Yellow Border + White Text + Official 4-Color G */
+/* 06.1 — SIGN IN WITH GOOGLE: Dark Graphite + Subtle Border + Official 4-Color G */
 .kaos-google-btn {
-  border: 1px solid rgba(254, 221, 2, 0.34);
-  background: linear-gradient(180deg, #191f2c 0%, #111620 100%);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: linear-gradient(180deg, #171d29 0%, #111620 100%);
   color: #f8fafc;
   font-family: var(--font-google);
   font-size: 14.5px;
   font-weight: 500;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.01em;
   box-shadow:
-    0 8px 22px rgba(0, 0, 0, 0.44),
-    0 1px 0 rgba(255, 255, 255, 0.07) inset;
-}
-
-/* Subtle Exploit corner notch on Google button */
-.kaos-google-btn::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 7px;
-  height: 7px;
-  border-top: 1.5px solid rgba(254, 221, 2, 0.55);
-  border-right: 1.5px solid rgba(254, 221, 2, 0.55);
-  border-top-right-radius: 2px;
-  pointer-events: none;
+    0 6px 18px rgba(0, 0, 0, 0.36),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset;
 }
 
 .kaos-google-btn:hover:not(:disabled) {
-  border-color: var(--kaos-yellow);
-  background: linear-gradient(180deg, #202839 0%, #141a26 100%);
+  border-color: rgba(254, 221, 2, 0.52);
+  background: linear-gradient(180deg, #1d2535 0%, #141a27 100%);
   box-shadow:
-    0 14px 32px rgba(0, 0, 0, 0.58),
-    0 0 0 1px rgba(254, 221, 2, 0.28),
-    0 0 24px rgba(254, 221, 2, 0.14);
+    0 12px 26px rgba(0, 0, 0, 0.5),
+    0 0 18px rgba(254, 221, 2, 0.12);
 }
 
 .kaos-google-btn:disabled {
@@ -606,20 +549,20 @@ body.is-authenticated .kaos-main {
 .kaos-google-btn__icon {
   position: relative;
   z-index: 1;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.96);
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
 }
 
 .kaos-google-btn__icon svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
 }
 
 .kaos-google-btn__label {
@@ -634,51 +577,38 @@ body.is-authenticated .kaos-main {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  color: var(--kaos-yellow);
+  color: rgba(254, 221, 2, 0.85);
   will-change: transform;
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease-out;
 }
 
 .kaos-google-btn:hover:not(:disabled) .kaos-google-btn__arrow {
-  transform: translateX(4px);
+  transform: translateX(3px);
   color: var(--kaos-yellow-bright);
 }
 
-/* 06.2 — REQUEST ACCESS: KAOS Yellow + Crisp Black Text + Key Icon */
+/* 06.2 — REQUEST ACCESS: KAOS Yellow + Jet Black + Key Icon */
 .kaos-request-btn {
   border: 1px solid rgba(254, 221, 2, 0.95);
   background: linear-gradient(180deg, #fedd02 0%, #f0ca00 100%);
   color: #070b12;
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   box-shadow:
-    0 8px 22px rgba(0, 0, 0, 0.42),
-    0 1px 0 rgba(255, 255, 255, 0.42) inset,
-    0 0 22px rgba(254, 221, 2, 0.14);
-}
-
-.kaos-request-btn::after {
-  content: "";
-  position: absolute;
-  bottom: 5px;
-  left: 5px;
-  width: 7px;
-  height: 7px;
-  border-bottom: 1.5px solid rgba(7, 11, 18, 0.42);
-  border-left: 1.5px solid rgba(7, 11, 18, 0.42);
-  border-bottom-left-radius: 2px;
-  pointer-events: none;
+    0 6px 18px rgba(0, 0, 0, 0.34),
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 0 18px rgba(254, 221, 2, 0.12);
 }
 
 .kaos-request-btn:hover:not(:disabled) {
   background: linear-gradient(180deg, #ffea45 0%, #fedd02 100%);
   border-color: #fff27a;
   box-shadow:
-    0 14px 32px rgba(0, 0, 0, 0.56),
-    0 0 28px rgba(254, 221, 2, 0.28);
+    0 12px 26px rgba(0, 0, 0, 0.48),
+    0 0 24px rgba(254, 221, 2, 0.24);
 }
 
 .kaos-request-btn__icon {
@@ -703,7 +633,7 @@ body.is-authenticated .kaos-main {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  color: rgba(7, 11, 18, 0.8);
+  color: rgba(7, 11, 18, 0.78);
   will-change: transform;
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -717,29 +647,13 @@ body.is-authenticated .kaos-main {
   font-size: 13px;
 }
 
-.kaos-auth-footer-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  min-height: 20px;
-}
-
-.kaos-auth-meta__badge {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--kaos-text-dim);
-}
-
 .kaos-auth-status {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 11.5px;
   line-height: 1.4;
   color: var(--kaos-text-muted);
-  text-align: right;
+  text-align: center;
 }
 
 .kaos-auth-status[data-tone="error"] { color: var(--kaos-danger); }
@@ -2523,57 +2437,29 @@ dialog.kaos-dialog[open]:not([data-closing])::backdrop {
   }
 }
 
-@media (max-width: 720px) {
-  .kaos-gate {
-    width: min(520px, 100%);
-    min-height: 0;
-    padding: 26px 22px 24px;
-    gap: 22px;
-  }
-  .kaos-gate__hero {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 16px;
-    min-height: 0;
+@media (max-width: 440px) {
+  .kaos-public-stage {
+    gap: 24px;
   }
   .kaos-brand-lockup {
-    justify-content: center;
-    gap: 16px;
+    gap: 13px;
   }
   .kaos-emblem-wrap {
-    width: 108px;
-    height: 108px;
+    width: 78px;
+    height: 78px;
   }
   .kaos-brand-bridge {
-    height: 68px;
+    height: 50px;
   }
   .kaos-wordmark__hub {
-    font-size: 56px;
+    font-size: 46px;
+  }
+  .kaos-auth-card {
+    padding: 22px 20px;
   }
 }
 
 @media (max-width: 560px) {
-  .kaos-gate {
-    padding: 24px 18px 22px;
-  }
-  .kaos-brand-lockup {
-    flex-direction: column;
-    gap: 12px;
-  }
-  .kaos-brand-bridge {
-    width: 64px;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(254, 221, 2, 0.88), transparent);
-  }
-  .kaos-wordmark {
-    align-items: center;
-    text-align: center;
-  }
-  .kaos-auth-actions {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
   .kaos-crm-header {
     padding: 0 12px;
   }
