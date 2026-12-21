@@ -300,8 +300,8 @@ body.is-authenticated .kaos-main {
 
 .kaos-emblem-wrap {
   position: relative;
-  width: 126px;
-  height: 126px;
+  width: 144px;
+  height: 144px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
@@ -347,7 +347,7 @@ body.is-authenticated .kaos-main {
 }
 
 .kaos-brand-bridge {
-  width: 64px;
+  width: 76px;
   height: 2px;
   border-radius: 99px;
   background: linear-gradient(90deg, transparent, rgba(254, 221, 2, 0.92), transparent);
@@ -367,7 +367,7 @@ body.is-authenticated .kaos-main {
   align-items: baseline;
   gap: 0.04em;
   font-family: var(--font-display);
-  font-size: 52px;
+  font-size: 60px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-indent: 0.16em;
@@ -2459,15 +2459,15 @@ dialog.kaos-dialog[open]:not([data-closing])::backdrop {
     gap: 10px;
   }
   .kaos-emblem-wrap {
-    width: 108px;
-    height: 108px;
+    width: 120px;
+    height: 120px;
   }
   .kaos-brand-bridge {
-    width: 54px;
+    width: 64px;
     height: 2px;
   }
   .kaos-wordmark__hub {
-    font-size: 44px;
+    font-size: 50px;
   }
   .kaos-auth-card {
     padding: 22px 20px;
