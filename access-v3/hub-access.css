@@ -255,9 +255,9 @@ body.is-authenticated .kaos-sr-motion-btn {
   z-index: 2;
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: clamp(16px, 2.5vh, 32px) 16px clamp(20px, 3.5vh, 44px);
+  padding: clamp(20px, 4.2dvh, 44px) 16px 28px;
 }
 
 body.is-authenticated .kaos-main {
