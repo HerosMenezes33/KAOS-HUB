@@ -202,6 +202,11 @@ export function createStore(pool) {
     });
   }
 
+  async function migrate() {
+    await atomic((db) => db.query(SQL_SCHEMA));
+    schema = undefined;
+  }
+
   async function bootstrap(email, id) {
     const target = emailKey(email);
     if (!validEmail(target) || !id || id !== clean(id, 255)) throw new Error('INVALID_IDENTITY');
@@ -240,7 +245,7 @@ export function createStore(pool) {
     });
   }
 
-  return { verifySession, resolve, rateLimit, requestAccess, list, mutate, bootstrap, revokeAdm };
+  return { verifySession, resolve, rateLimit, requestAccess, list, mutate, migrate, bootstrap, revokeAdm };
 }
 
 const SQL_SCHEMA = [
