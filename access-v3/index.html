@@ -49,6 +49,7 @@
 
   <main class="kaos-main">
     <section class="kaos-gate" aria-labelledby="kaos-gate-title">
+      <h1 class="sr-only" id="kaos-gate-title">KAOS HUB</h1>
       <div class="kaos-gate__accent" aria-hidden="true"></div>
 
       <!-- Permanent KA/OS + HUB Animated Brand Lockup -->
@@ -81,7 +82,7 @@
       </div>
 
       <!-- Reformulated ACCESS RESTRICTED badge with Exploit Skull -->
-      <div class="kaos-restricted" role="status" aria-label="Acesso restrito — credencial autorizada obrigatória">
+      <div class="kaos-restricted" role="status" aria-label="Access Restricted — Exploit Guard">
         <span class="kaos-exploit-skull" id="kaos-exploit-skull" aria-hidden="true">
           <!-- Custom Crisp Vector Exploit Skull (replaces legacy circular indicator) -->
           <svg viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -104,14 +105,6 @@
           <span class="kaos-restricted__divider" aria-hidden="true"></span>
           <span class="kaos-restricted__code">EXPLOIT GUARD</span>
         </span>
-      </div>
-
-      <!-- Refined Typography & Copy Hierarchy -->
-      <div class="kaos-copy">
-        <h1 class="kaos-copy__title" id="kaos-gate-title">Acesso Restrito ao Ecossistema KAOS</h1>
-        <p class="kaos-copy__desc">
-          Portal operacional reservado a operadores autorizados. Valide sua identidade Google para autenticar sua sessão e acessar os ambientes privados do hub.
-        </p>
       </div>
 
       <!-- Real Google Authentication Panel -->
@@ -147,7 +140,6 @@
 
       <!-- Footer inside Gate -->
       <div class="kaos-gate__footer">
-        <span class="kaos-variant-tag" id="kaos-variant-tag">MOTION // V01 · SURPRISE</span>
         <nav class="kaos-nodes" aria-label="Nós públicos do ecossistema KAOS">
           <a href="https://wiki.kaoshub.com.br" target="_blank" rel="noopener noreferrer">KAOS Wiki</a>
           <a href="https://discord.kaoshub.com.br" target="_blank" rel="noopener noreferrer">Discord</a>
@@ -167,7 +159,7 @@
     import { initHubAuth } from '/access-v3/auth.js';
 
     const params = new URLSearchParams(window.location.search);
-    const initialVariant = (params.get('v') || 'v01').toLowerCase();
+    const initialVariant = (params.get('v') || 'v06').toLowerCase();
 
     // Live clock
     const clockEl = document.getElementById('kaos-clock');

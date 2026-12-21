@@ -45,7 +45,7 @@ const MIME = {
 
 function safeResolve(urlPath) {
   let clean = decodeURIComponent(urlPath.split('?')[0]);
-  if (clean === '/') clean = '/access-v3/gallery.html';
+  if (clean === '/') clean = '/access-v3/index.html';
   else if (clean === '/access-v3' || clean === '/access-v3/') clean = '/access-v3/index.html';
   const full = path.resolve(ROOT, '.' + clean);
   if (!full.startsWith(ROOT)) return null;

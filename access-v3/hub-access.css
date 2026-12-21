@@ -464,8 +464,8 @@ body.motion-paused .kaos-backdrop__beam {
   display: inline-flex;
   align-items: center;
   gap: 11px;
-  margin: 4px 0 18px;
-  padding: 9px 16px 9px 12px;
+  margin: 8px 0 26px;
+  padding: 10px 18px 10px 13px;
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(254, 221, 2, 0.13), rgba(254, 221, 2, 0.04));
   border: 1px solid rgba(254, 221, 2, 0.42);
@@ -720,12 +720,12 @@ body.motion-paused .kaos-backdrop__beam {
 /* ---------- Card Footer: Security Protocol & Ecosystem Nodes ---------- */
 .kaos-gate__footer {
   width: 100%;
-  margin-top: 22px;
+  margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid rgba(148, 163, 184, 0.14);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
   font-family: var(--font-mono);
