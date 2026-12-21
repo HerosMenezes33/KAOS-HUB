@@ -6,6 +6,7 @@ import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { publicEntries } from './build-public.mjs';
 import { handleAuthRequest } from '../api/auth.mjs';
+import handleEcosystemRequest from '../api/ecosystem.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -48,6 +49,7 @@ function safeResolve(urlPath) {
   let clean = decodeURIComponent(urlPath.split('?')[0]);
   if (clean === '/') clean = '/index.html';
   else if (clean === '/access-v3' || clean === '/access-v3/') clean = '/access-v3/index.html';
+  else if (/^\/(workspace|admin|media|projects)(\/|$)/.test(clean)) clean = '/workspace/index.html';
   const full = path.resolve(ROOT, '.' + clean);
   const relative = path.relative(ROOT, full);
   const segments = relative.split(path.sep);
@@ -61,6 +63,9 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://localhost:${PORT}`);
     if (url.pathname.startsWith('/api/auth')) {
       return await handleAuthRequest(req, res, url.pathname);
+    }
+    if (url.pathname.startsWith('/api/ecosystem')) {
+      return await handleEcosystemRequest(req, res);
     }
 
     const filePath = safeResolve(url.pathname);

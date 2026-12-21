@@ -65,7 +65,12 @@ export function createEcosystemHandler({ pool, resolveUser, origin }) {
       }
 
       // 2. User-authenticated routes (Origin check on mutations + Google OAuth SSO session)
-      if (req.method !== 'GET' && req.headers.origin && req.headers.origin !== origin) {
+      const reqHost = String(req.headers.host || '').trim();
+      const allowedOrigins = new Set([origin]);
+      if (process.env.VERCEL_ENV === 'preview' && reqHost.endsWith('.vercel.app')) {
+        allowedOrigins.add(`https://${reqHost}`);
+      }
+      if (req.method !== 'GET' && req.headers.origin && !allowedOrigins.has(req.headers.origin)) {
         return send(res, 403, { ok: false, code: 'INVALID_ORIGIN' });
       }
       const user = await resolveUser(req, res);

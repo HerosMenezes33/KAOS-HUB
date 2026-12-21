@@ -335,16 +335,27 @@ async function renderMediaStudio() {
     $('#kh-main').innerHTML = `<div class="kh-card"><h2>403 · Sem Permissão no Media Studio</h2><p class="kh-sub">Solicite a permissão <code>media.access</code> ao administrador.</p><button class="kh-btn-secondary" data-nav="/workspace">Voltar à Central Privada</button></div>`;
     return;
   }
-  $('#kh-main').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
-      <button class="kh-btn-secondary" data-nav="/workspace">← Voltar à Central Privada</button>
-      <span class="kh-badge kh-badge--ok">Nativo no KAOSHUB · Sessão Unificada · Zero iframe localhost</span>
-    </div>
-    <div id="root" class="kh-media-host"></div>
-  `;
-  // Lazy-load compiled native Media Studio ES module (zero load cost on login/workspace!)
-  if (!state.mediaLoaded) {
-    try {
+  const ws = state.workspace;
+  const devices = ws.devices || [];
+  const onlineDev = devices.find((d) => d.online);
+  const jobs = ws.jobs || [];
+
+  // Check if local BFF /api/bootstrap is reachable on same origin; otherwise render native Cloud-to-ORC Media Studio controller (zero 404s on Vercel Preview!)
+  let hasLocalBff = false;
+  try {
+    const probe = await fetch('/api/health', { cache: 'no-store' });
+    hasLocalBff = probe.ok;
+  } catch {}
+
+  if (hasLocalBff) {
+    $('#kh-main').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+        <button class="kh-btn-secondary" data-nav="/workspace">← Voltar à Central Privada</button>
+        <span class="kh-badge kh-badge--ok">Nativo no KAOSHUB · Sessão Unificada</span>
+      </div>
+      <div id="root" class="kh-media-host"></div>
+    `;
+    if (!state.mediaLoaded) {
       const manifest = await fetch('/media-app/manifest.json').then((r) => r.json());
       if (manifest.css) {
         const link = document.createElement('link');
@@ -354,10 +365,93 @@ async function renderMediaStudio() {
       }
       await import('/media-app/' + manifest.js);
       state.mediaLoaded = true;
-    } catch (err) {
-      $('#root').innerHTML = `<div class="kh-card"><h3>Media Studio em modo híbrido</h3><p class="kh-sub">Bundle nativo não compilado neste ambiente (${esc(err.message)}).</p></div>`;
     }
+    return;
   }
+
+  // Native Cloud Media Studio Controller (Vercel Preview + Production -> KAOS Local Connector -> KAOS ORC)
+  $('#kh-main').innerHTML = `
+    <div class="kh-hero">
+      <div>
+        <div class="kh-eyebrow">KAOS MEDIA STUDIO · MODO HÍBRIDO CLOUD + LOCAL</div>
+        <h1>Estúdio Audiovisual Integrado</h1>
+        <p class="kh-sub">Envie missões estruturadas para o KAOS ORC na sua estação local RTX 3060 — mesmo quando o PC estiver offline, a fila aguarda reconexão automática.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="kh-badge ${onlineDev ? 'kh-badge--ok' : 'kh-badge--amber'}">Estação Local: ${onlineDev ? 'ONLINE' : 'OFFLINE'}</span>
+        <button class="kh-btn-secondary" data-nav="/workspace">← Central Privada</button>
+      </div>
+    </div>
+
+    <div class="kh-grid-3" style="margin-bottom:18px">
+      <div class="kh-card kh-card--yellow">
+        <span class="kh-badge">DESCOBRIR</span>
+        <h3 style="margin:4px 0">Pesquisa Viral (ORC)</h3>
+        <p class="kh-sub">Dispara descoberta estruturada de oportunidades na sua estação local.</p>
+        <button class="kh-btn-primary" data-enqueue="viral.discover">Enfileirar Descoberta</button>
+      </div>
+      <div class="kh-card kh-card--blue">
+        <span class="kh-badge">VIRAL DNA</span>
+        <h3 style="margin:4px 0">Analisar Referência</h3>
+        <p class="kh-sub">Extrai estrutura narrativa, ritmo, cortes e DNA audiovisual.</p>
+        <button class="kh-btn-secondary" data-enqueue="blueprint.analyze">Enfileirar Análise</button>
+      </div>
+      <div class="kh-card kh-card--ok">
+        <span class="kh-badge">PRODUÇÃO</span>
+        <h3 style="margin:4px 0">Produzir / Regenerar Cena</h3>
+        <p class="kh-sub">Executa Kokoro, Whisper, Remotion 4 e NVENC na RTX 3060.</p>
+        <button class="kh-btn-primary" data-enqueue="studio.produce_batch">Solicitar Produção Local</button>
+      </div>
+    </div>
+
+    <div class="kh-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Fila Remota de Missões (${jobs.length})</h3>
+        <button id="kh-refresh-jobs" class="kh-btn-secondary">Atualizar</button>
+      </div>
+      ${jobs.length === 0
+        ? `<p class="kh-sub">Nenhuma missão enfileirada ainda. Clique em qualquer ação acima para enviar uma tarefa ao KAOS ORC.</p>`
+        : `<table class="kh-table"><thead><tr><th>Job ID</th><th>Missão</th><th>Estado</th><th>Progresso</th><th>Ação</th></tr></thead><tbody>${
+            jobs.map((j) => `
+              <tr>
+                <td><code>${esc(j.job_id)}</code></td>
+                <td><strong>${esc(j.mission_type)}</strong></td>
+                <td><span class="kh-badge ${j.status === 'COMPLETED' ? 'kh-badge--ok' : 'kh-badge--amber'}">${esc(j.status)}</span></td>
+                <td>${Math.round(j.progress_pct || 0)}%</td>
+                <td>${['QUEUED', 'CLAIMED', 'RUNNING'].includes(j.status) ? `<button class="kh-btn-danger" data-cancel-job="${esc(j.job_id)}">Cancelar</button>` : '—'}</td>
+              </tr>
+            `).join('')
+          }</tbody></table>`
+      }
+    </div>
+  `;
+
+  document.querySelectorAll('[data-enqueue]').forEach((btn) => {
+    btn.onclick = async () => {
+      const mtype = btn.dataset.enqueue;
+      const out = await apiJson('/api/ecosystem/jobs', {
+        method: 'POST',
+        body: JSON.stringify({ mission_type: mtype, channel_id: 'ch_pilot_systems_en', payload: { requested_from: 'kaoshub_cloud' } }),
+      });
+      if (out.data?.ok) {
+        toast(`Missão ${mtype} enfileirada (${out.data.job.job_id}).`);
+        await loadWorkspace();
+        renderMediaStudio();
+      } else {
+        toast(`Erro ao enfileirar: ${out.data?.code || out.status}`);
+      }
+    };
+  });
+  document.querySelectorAll('[data-cancel-job]').forEach((btn) => {
+    btn.onclick = async () => {
+      await apiJson('/api/ecosystem/jobs/cancel', { method: 'POST', body: JSON.stringify({ job_id: btn.dataset.cancelJob }) });
+      toast('Missão cancelada.');
+      await loadWorkspace();
+      renderMediaStudio();
+    };
+  });
+  const refBtn = $('#kh-refresh-jobs');
+  if (refBtn) refBtn.onclick = async () => { await loadWorkspace(); renderMediaStudio(); };
 }
 
 function renderProjects() {
