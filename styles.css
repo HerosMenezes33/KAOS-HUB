@@ -257,7 +257,7 @@ body.is-authenticated .kaos-sr-motion-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(20px, 4vh, 44px) 16px clamp(28px, 6vh, 64px);
+  padding: clamp(16px, 2.5vh, 32px) 16px clamp(20px, 3.5vh, 44px);
 }
 
 body.is-authenticated .kaos-main {
@@ -272,17 +272,17 @@ body.is-authenticated .kaos-main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 28px;
+  gap: clamp(18px, 2.4vh, 28px);
 }
 
-/* Independent Floating Animated Brand Mark (KA/OS above + HUB below as ONE unified mark) */
+/* Independent Floating Animated Brand Mark (KA/OS above + HUB below — commanding hero scale) */
 .kaos-brand-lockup {
   position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: clamp(12px, 1.8vh, 22px);
   overflow: visible;
   user-select: none;
 }
@@ -300,8 +300,8 @@ body.is-authenticated .kaos-main {
 
 .kaos-emblem-wrap {
   position: relative;
-  width: 144px;
-  height: 144px;
+  width: min(clamp(200px, 34dvh, 396px), 78vw);
+  height: min(clamp(200px, 34dvh, 396px), 78vw);
   flex: 0 0 auto;
   display: grid;
   place-items: center;
@@ -347,10 +347,10 @@ body.is-authenticated .kaos-main {
 }
 
 .kaos-brand-bridge {
-  width: 76px;
-  height: 2px;
+  width: min(clamp(96px, 16dvh, 188px), 44vw);
+  height: 3px;
   border-radius: 99px;
-  background: linear-gradient(90deg, transparent, rgba(254, 221, 2, 0.92), transparent);
+  background: linear-gradient(90deg, transparent, rgba(254, 221, 2, 0.94) 20%, rgba(254, 221, 2, 0.94) 80%, transparent);
   flex: 0 0 auto;
   will-change: transform, opacity;
 }
@@ -367,13 +367,13 @@ body.is-authenticated .kaos-main {
   align-items: baseline;
   gap: 0.04em;
   font-family: var(--font-display);
-  font-size: 60px;
+  font-size: min(clamp(76px, 12.6dvh, 148px), 24vw);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-indent: 0.16em;
-  line-height: 0.86;
+  line-height: 0.84;
   color: var(--kaos-text);
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.65);
 }
 
 .kaos-wordmark__letter {
@@ -2453,21 +2453,21 @@ dialog.kaos-dialog[open]:not([data-closing])::backdrop {
 
 @media (max-width: 440px) {
   .kaos-public-stage {
-    gap: 24px;
+    gap: 20px;
   }
   .kaos-brand-lockup {
-    gap: 10px;
+    gap: 12px;
   }
   .kaos-emblem-wrap {
-    width: 120px;
-    height: 120px;
+    width: min(236px, 64vw);
+    height: min(236px, 64vw);
   }
   .kaos-brand-bridge {
-    width: 64px;
-    height: 2px;
+    width: 112px;
+    height: 3px;
   }
   .kaos-wordmark__hub {
-    font-size: 50px;
+    font-size: min(92px, 24vw);
   }
   .kaos-auth-card {
     padding: 22px 20px;
