@@ -196,11 +196,12 @@ let runtimeHandler;
 export async function handleAuthRequest(req, res, pathname) {
   if (!runtimeHandler) {
     try {
-      const connection = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-      const origin = process.env.KAOS_HUB_ORIGIN ||
-        (process.env.VERCEL ? 'https://kaoshub.com.br' : 'http://localhost:' + (process.env.PORT || '4188'));
+      const connection = (process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim();
+      const origin = (process.env.KAOS_HUB_ORIGIN ||
+        (process.env.VERCEL ? 'https://kaoshub.com.br' : 'http://localhost:' + (process.env.PORT || '4188'))).trim();
+      const baseUrl = (process.env.NEON_AUTH_BASE_URL || process.env.VITE_NEON_AUTH_URL || '').trim();
       runtimeHandler = createAuthHandler({ origin,
-        baseUrl: process.env.NEON_AUTH_BASE_URL || process.env.VITE_NEON_AUTH_URL,
+        baseUrl: baseUrl || null,
         store: connection ? createStore(makePool(connection)) : null });
     } catch {
       return reject(res, 503, 'AUTH_NOT_CONFIGURED');
