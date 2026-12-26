@@ -1,10 +1,32 @@
+import os from 'node:os';
 import { createStore, emailKey, makePool, validEmail } from '../tools/access-db.mjs';
+import {
+  createLocalHostPresenceAuthority,
+  isRealLoopbackSocketAddress,
+} from '../tools/rbac-local-policy-engine.mjs';
 
 const routes = new Map([
   ['/status', ['GET']], ['/health', ['GET']], ['/session', ['GET']], ['/hub', ['GET']],
   ['/google', ['POST']], ['/sign-out', ['POST']], ['/request-access', ['POST']],
   ['/admin/access', ['GET']], ['/admin/users', ['POST', 'PATCH']], ['/admin/requests/decide', ['POST']],
 ]);
+
+const PRIVILEGE_MUTATION_ROUTES = new Set(['/admin/users', '/admin/requests/decide']);
+
+function parseLocalPresenceHeader(rawHeader) {
+  if (typeof rawHeader !== 'string' || !rawHeader.trim() || rawHeader.length > 2048) return null;
+  try {
+    const parsed = JSON.parse(rawHeader);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function hasProxyHeaders(headers = {}) {
+  const keys = Object.keys(headers).map((k) => k.toLowerCase());
+  return keys.includes('x-forwarded-for') || keys.includes('x-real-ip') || keys.includes('forwarded');
+}
 
 function send(res, status, payload) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -57,7 +79,14 @@ function applyCookies(upstream, res, origin) {
   if (cookies.length) res.setHeader('Set-Cookie', cookies);
 }
 
-export function createAuthHandler({ store, origin, baseUrl, upstreamFetch = fetch }) {
+export function createAuthHandler({
+  store,
+  origin,
+  baseUrl,
+  upstreamFetch = fetch,
+  localPresenceAuthority = null,
+  isRemoteRuntime = Boolean(process.env.VERCEL === '1'),
+}) {
   const app = new URL(origin);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(app.hostname);
   if (app.origin !== origin || (app.protocol !== 'https:' && !(local && app.protocol === 'http:'))) {
@@ -82,8 +111,11 @@ export function createAuthHandler({ store, origin, baseUrl, upstreamFetch = fetc
     return response;
   }
 
-  async function session(req, res, verifier) {
-    const query = new URLSearchParams({ disableCookieCache: 'true', disableRefresh: 'true' });
+  async function session(req, res, verifier, { allowRefresh = false } = {}) {
+    const query = new URLSearchParams({
+      disableCookieCache: 'true',
+      disableRefresh: allowRefresh ? 'false' : 'true',
+    });
     if (verifier) query.set('neon_auth_session_verifier', verifier);
     const response = await upstream(req, '/get-session?' + query);
     if (response.status === 401 || response.status === 403) return null;
@@ -103,6 +135,28 @@ export function createAuthHandler({ store, origin, baseUrl, upstreamFetch = fetc
     return { id: user.id, email, createdAt: persisted.createdAt, expiresAt: persisted.expiresAt,
       name: typeof user.name === 'string' ? user.name.slice(0, 120) : null,
       avatar: typeof user.image === 'string' && user.image.startsWith('https://') ? user.image.slice(0, 2048) : null };
+  }
+
+  function verifyLocalAdmPresenceForMutation(req, identity, route) {
+    if (isRemoteRuntime || process.env.VERCEL === '1') {
+      return { ok: false, code: 'REMOTE_ADM_PRIVILEGE_EDIT_DENIED' };
+    }
+    if (hasProxyHeaders(req.headers)) {
+      return { ok: false, code: 'PROXY_HEADER_REJECTED_FAIL_CLOSED' };
+    }
+    if (!isRealLoopbackSocketAddress(req.socket?.remoteAddress)) {
+      return { ok: false, code: 'REMOTE_ADM_PRIVILEGE_EDIT_DENIED' };
+    }
+    if (!localPresenceAuthority || typeof localPresenceAuthority.verifyProof !== 'function') {
+      return { ok: false, code: 'LOCAL_AUTHORITY_UNAVAILABLE' };
+    }
+    const proof = parseLocalPresenceHeader(req.headers['x-kaos-local-presence-proof']);
+    return localPresenceAuthority.verifyProof({
+      proof,
+      actorId: identity.id,
+      method: req.method,
+      path: '/api/auth' + route,
+    });
   }
 
   return async function handler(req, res, pathname) {
@@ -132,7 +186,9 @@ export function createAuthHandler({ store, origin, baseUrl, upstreamFetch = fetc
       if (route === '/status' || route === '/health') {
         const response = await upstream(req, '/ok');
         return send(res, response.ok ? 200 : 503, { configured: response.ok, dbReady: true,
-          provider: 'google', engine: 'neon-auth', status: response.ok ? 'ready' : 'degraded' });
+          provider: 'google', engine: 'neon-auth', status: response.ok ? 'ready' : 'degraded',
+          localAdmMutationsOnly: true, webSlidingRefresh: true,
+          remotePrivilegeEditBlocked: isRemoteRuntime || process.env.VERCEL === '1' });
       }
       if (route === '/google') {
         const response = await upstream(req, '/sign-in/social', { provider: 'google', callbackURL: origin + '/' });
@@ -165,12 +221,17 @@ export function createAuthHandler({ store, origin, baseUrl, upstreamFetch = fetc
 
       const verifier = route === '/session' ? url.searchParams.get('neon_auth_session_verifier') : null;
       if (verifier && verifier.length > 4096) return reject(res, 400, 'INVALID_VERIFIER');
-      const identity = await session(req, res, verifier);
+      const allowRefresh = req.method === 'GET' && (route === '/session' || route === '/hub');
+      const identity = await session(req, res, verifier, { allowRefresh });
       if (!identity) {
         if (route === '/session') return send(res, 200, { authenticated: false, authorized: false, user: null });
         return reject(res, 401, 'UNAUTHENTICATED');
       }
       if (route.startsWith('/admin/')) {
+        if (PRIVILEGE_MUTATION_ROUTES.has(route) && req.method !== 'GET') {
+          const localCheck = verifyLocalAdmPresenceForMutation(req, identity, route);
+          if (!localCheck.ok) return reject(res, 403, localCheck.code);
+        }
         const result = route === '/admin/access' ? await store.list(identity) : await store.mutate(identity,
           route === '/admin/requests/decide' ? 'decide' : req.method === 'PATCH' ? 'update' : 'grant', body);
         return result.ok ? send(res, 200, result) : reject(res, result.status, result.code);
@@ -182,9 +243,15 @@ export function createAuthHandler({ store, origin, baseUrl, upstreamFetch = fetc
       }
       if (!user) return send(res, 200, { authenticated: true, authorized: false,
         code: 'ACCESS_DENIED', message: 'Conta Google sem acesso ativo.', user: { email: identity.email, name: identity.name } });
+      const canEditPrivilegesLocally = user.hierarchy === 'ADM' &&
+        !isRemoteRuntime && process.env.VERCEL !== '1' &&
+        isRealLoopbackSocketAddress(req.socket?.remoteAddress) &&
+        Boolean(localPresenceAuthority);
       return send(res, 200, { authenticated: true, authorized: true,
         user: { ...user, image: user.image || identity.avatar || null },
-        canManageAccess: user.hierarchy === 'ADM', session: { expiresAt: identity.expiresAt },
+        canManageAccess: user.hierarchy === 'ADM',
+        canEditPrivilegesLocally,
+        session: { expiresAt: identity.expiresAt, slidingRefresh: true },
         hub: buildInternalHubPayload(user) });
     } catch {
       return reject(res, 503, 'SERVICE_UNAVAILABLE');
@@ -192,17 +259,75 @@ export function createAuthHandler({ store, origin, baseUrl, upstreamFetch = fetc
   };
 }
 
+const VERCEL_PREVIEW_HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.vercel\.app$/i;
+
+export function resolveAuthRuntimeOrigin(env = process.env) {
+  const explicit = String(env?.KAOS_HUB_ORIGIN || '').trim().replace(/\/+$/, '');
+  if (explicit) return explicit;
+  const isVercel = env?.VERCEL === '1' || Boolean(env?.VERCEL);
+  const vercelEnv = String(env?.VERCEL_ENV || '').trim().toLowerCase();
+  if (isVercel && vercelEnv === 'preview') {
+    const rawHost = String(env?.VERCEL_URL || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    if (VERCEL_PREVIEW_HOST_RE.test(rawHost)) {
+      return `https://${rawHost}`;
+    }
+    throw new Error('PREVIEW_ORIGIN_NOT_RESOLVED');
+  }
+  if (isVercel) return 'https://kaoshub.com.br';
+  return 'http://localhost:' + (env?.PORT || '4188');
+}
+
+export function resolveRuntimeConnectionString(env = process.env) {
+  const vercelEnv = String(env?.VERCEL_ENV || '').trim().toLowerCase();
+  if (vercelEnv === 'preview' && String(env?.PREVIEW_DATABASE_URL || '').trim()) {
+    return String(env.PREVIEW_DATABASE_URL).trim();
+  }
+  return String(env?.DATABASE_URL || env?.POSTGRES_URL || '').trim();
+}
+
 let runtimeHandler;
-export async function handleAuthRequest(req, res, pathname) {
-  if (!runtimeHandler) {
+let runtimeLocalPresenceAuthority = null;
+
+export function getLocalPresenceAuthority(env = process.env) {
+  if (env?.VERCEL === '1' || Boolean(env?.VERCEL)) return null;
+  if (!runtimeLocalPresenceAuthority) {
+    runtimeLocalPresenceAuthority = createLocalHostPresenceAuthority({
+      hostId: os.hostname() || 'KAOS-LOCAL-HOST',
+      bootTimeUtc: new Date(Date.now() - Math.floor(os.uptime() * 1000)).toISOString(),
+    });
+  }
+  return runtimeLocalPresenceAuthority;
+}
+
+export function resetAuthRuntimeForTests() {
+  runtimeHandler = undefined;
+  runtimeLocalPresenceAuthority = null;
+}
+
+export async function handleAuthRequest(req, res, pathname, runtimeOverrides = {}) {
+  const useCustom = Boolean(runtimeOverrides && Object.keys(runtimeOverrides).length > 0);
+  if (!runtimeHandler || useCustom) {
     try {
-      const connection = (process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim();
-      const origin = (process.env.KAOS_HUB_ORIGIN ||
-        (process.env.VERCEL ? 'https://kaoshub.com.br' : 'http://localhost:' + (process.env.PORT || '4188'))).trim();
-      const baseUrl = (process.env.NEON_AUTH_BASE_URL || process.env.VITE_NEON_AUTH_URL || '').trim();
-      runtimeHandler = createAuthHandler({ origin,
+      const env = runtimeOverrides.env || process.env;
+      const isRemote = env?.VERCEL === '1' || Boolean(env?.VERCEL);
+      const connection = resolveRuntimeConnectionString(env);
+      const origin = resolveAuthRuntimeOrigin(env);
+      const baseUrl = (env?.NEON_AUTH_BASE_URL || env?.VITE_NEON_AUTH_URL || '').trim();
+      const localPresenceAuthority = isRemote
+        ? null
+        : (runtimeOverrides.localPresenceAuthority || getLocalPresenceAuthority(env));
+      const built = createAuthHandler({
+        origin,
         baseUrl: baseUrl || null,
-        store: connection ? createStore(makePool(connection)) : null });
+        store: runtimeOverrides.store !== undefined
+          ? runtimeOverrides.store
+          : (connection ? createStore(makePool(connection)) : null),
+        upstreamFetch: runtimeOverrides.upstreamFetch || fetch,
+        localPresenceAuthority,
+        isRemoteRuntime: isRemote,
+      });
+      if (useCustom) return built(req, res, pathname);
+      runtimeHandler = built;
     } catch {
       return reject(res, 503, 'AUTH_NOT_CONFIGURED');
     }

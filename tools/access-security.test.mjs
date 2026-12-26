@@ -6,8 +6,10 @@ import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { createAuthHandler } from '../api/auth.mjs';
 import { createStore, makePool } from './access-db.mjs';
+import { createLocalHostPresenceAuthority } from './rbac-local-policy-engine.mjs';
 
 const origin = 'https://crm.example.test';
+const localAuthority = createLocalHostPresenceAuthority({ hostId: 'KAOS-TEST-LOCAL', bootTimeUtc: '2026-12-26T00:00:00Z' });
 let database, socket, pool, store, server, address;
 const identities = new Map();
 let nextSession = 0;
@@ -57,17 +59,20 @@ async function mockNeon(input, init) {
   return Response.json(data || null);
 }
 
-async function http(path, { method = 'GET', body, token, headers = {} } = {}) {
+async function http(path, { method = 'GET', body, token, headers = {}, localProofActorId } = {}) {
+  const proofHeader = localProofActorId
+    ? { 'x-kaos-local-presence-proof': JSON.stringify(localAuthority.signProof({ actorId: localProofActorId, method, path: '/api/auth' + path })) }
+    : {};
   const response = await fetch(address + '/api/auth' + path, { method,
     headers: { ...(method === 'GET' ? {} : { Origin: origin }),
       ...(body ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Cookie: '__Secure-neon-auth.session_token=' + token } : {}), ...headers },
+      ...(token ? { Cookie: '__Secure-neon-auth.session_token=' + token } : {}), ...proofHeader, ...headers },
     body: body ? JSON.stringify(body) : undefined,
   });
   return { response, data: await response.json() };
 }
-const post = (path, body, token) => http(path, { method: 'POST', body, token });
-const patch = (body, token) => http('/admin/users', { method: 'PATCH', body, token });
+const post = (path, body, token) => http(path, { method: 'POST', body, token, localProofActorId: path.startsWith('/admin/') && token ? adm.id : undefined });
+const patch = (body, token) => http('/admin/users', { method: 'PATCH', body, token, localProofActorId: token ? adm.id : undefined });
 
 before(async () => {
   database = await PGlite.create();
@@ -81,7 +86,7 @@ before(async () => {
   await pool.query('CREATE TABLE neon_auth.session (id TEXT PRIMARY KEY,"userId" TEXT,"createdAt" TIMESTAMPTZ,"expiresAt" TIMESTAMPTZ,"impersonatedBy" TEXT)');
   await addIdentity(adm);
   await addIdentity(guest);
-  server = createServer(createAuthHandler({ store, origin, baseUrl: 'https://auth.example.test', upstreamFetch: mockNeon }));
+  server = createServer(createAuthHandler({ store, origin, baseUrl: 'https://auth.example.test', upstreamFetch: mockNeon, localPresenceAuthority: localAuthority, isRemoteRuntime: false }));
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   address = 'http://127.0.0.1:' + server.address().port;
