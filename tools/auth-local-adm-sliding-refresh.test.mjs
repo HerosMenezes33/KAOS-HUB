@@ -12,6 +12,7 @@ import {
   handleAuthRequest,
   resetAuthRuntimeForTests,
   resolveAuthRuntimeOrigin,
+  resolveRuntimeAuthBaseUrl,
   resolveRuntimeConnectionString,
 } from '../api/auth.mjs';
 import { createStore, makePool } from './access-db.mjs';
@@ -262,7 +263,8 @@ test('E2E-05 (B2): Vercel Preview resolves dynamic https://*.vercel.app origin &
         VERCEL: '1',
         VERCEL_ENV: 'preview',
         VERCEL_URL: 'kaos-hub-pr-b2.vercel.app',
-        NEON_AUTH_BASE_URL: 'https://neon-auth.example.test',
+        PREVIEW_NEON_AUTH_BASE_URL: 'https://neon-auth-preview.example.test',
+        NEON_AUTH_BASE_URL: 'https://neon-auth-prod.example.test',
       },
       store,
       upstreamFetch: async (input, init) => {
@@ -331,5 +333,63 @@ test('E2E-06 (B4): handleAuthRequest automatically wires localPresenceAuthority 
     assert.equal(okMut.status, 200);
   } finally {
     await new Promise((r) => localRuntimeSrv.close(r));
+  }
+});
+
+test('E2E-07 (Fail-Closed Preview Isolation): Preview refuses missing/shared DATABASE_URL or NEON_AUTH_BASE_URL with 503', async () => {
+  assert.throws(
+    () => resolveRuntimeConnectionString({ VERCEL_ENV: 'preview', DATABASE_URL: 'postgresql://ep-empty-rice-bmttb74g-pooler.c-18.us-east-1.aws.neon.tech/neondb' }),
+    /PREVIEW_DB_ISOLATION_REQUIRED/
+  );
+  assert.throws(
+    () => resolveRuntimeConnectionString({
+      VERCEL_ENV: 'preview',
+      PREVIEW_DATABASE_URL: 'postgresql://ep-empty-rice-bmttb74g-pooler.c-18.us-east-1.aws.neon.tech/neondb',
+      DATABASE_URL: 'postgresql://ep-empty-rice-bmttb74g.c-18.us-east-1.aws.neon.tech/neondb',
+    }),
+    /PREVIEW_DB_SHARES_PRODUCTION_ENDPOINT/
+  );
+  assert.throws(
+    () => resolveRuntimeAuthBaseUrl({ VERCEL_ENV: 'preview', NEON_AUTH_BASE_URL: 'https://prod-auth.neon.tech' }),
+    /PREVIEW_AUTH_ISOLATION_REQUIRED/
+  );
+  assert.throws(
+    () => resolveRuntimeAuthBaseUrl({
+      VERCEL_ENV: 'preview',
+      PREVIEW_NEON_AUTH_BASE_URL: 'https://prod-auth.neon.tech',
+      NEON_AUTH_BASE_URL: 'https://prod-auth.neon.tech',
+    }),
+    /PREVIEW_AUTH_SHARES_PRODUCTION_ENDPOINT/
+  );
+  assert.equal(
+    resolveRuntimeAuthBaseUrl({
+      VERCEL_ENV: 'preview',
+      PREVIEW_NEON_AUTH_BASE_URL: 'https://preview-branch-auth.neon.tech/',
+      NEON_AUTH_BASE_URL: 'https://prod-auth.neon.tech',
+    }),
+    'https://preview-branch-auth.neon.tech'
+  );
+
+  const unisolatedSrv = createServer((req, res) =>
+    handleAuthRequest(req, res, undefined, {
+      env: {
+        VERCEL: '1',
+        VERCEL_ENV: 'preview',
+        VERCEL_URL: 'kaos-hub-unisolated.vercel.app',
+        DATABASE_URL: 'postgresql://ep-empty-rice-bmttb74g-pooler.c-18.us-east-1.aws.neon.tech/neondb',
+        NEON_AUTH_BASE_URL: 'https://prod-auth.neon.tech',
+      },
+      upstreamFetch: mockNeonUpstream,
+    })
+  );
+  unisolatedSrv.listen(0, '127.0.0.1');
+  await once(unisolatedSrv, 'listening');
+  try {
+    const r = await fetch(`http://127.0.0.1:${unisolatedSrv.address().port}/health`);
+    assert.equal(r.status, 503);
+    const j = await r.json();
+    assert.equal(j.code, 'AUTH_NOT_CONFIGURED');
+  } finally {
+    await new Promise((r) => unisolatedSrv.close(r));
   }
 });

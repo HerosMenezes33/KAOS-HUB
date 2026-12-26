@@ -260,6 +260,17 @@ export function createAuthHandler({
 }
 
 const VERCEL_PREVIEW_HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.vercel\.app$/i;
+const KNOWN_PROD_DB_HOST_PREFIX = 'ep-empty-rice-bmttb74g';
+
+function normalizeDbEndpointHost(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return '';
+  try {
+    return new URL(s).hostname.toLowerCase().replace(/-pooler\./, '.');
+  } catch {
+    return '';
+  }
+}
 
 export function resolveAuthRuntimeOrigin(env = process.env) {
   const explicit = String(env?.KAOS_HUB_ORIGIN || '').trim().replace(/\/+$/, '');
@@ -279,10 +290,36 @@ export function resolveAuthRuntimeOrigin(env = process.env) {
 
 export function resolveRuntimeConnectionString(env = process.env) {
   const vercelEnv = String(env?.VERCEL_ENV || '').trim().toLowerCase();
-  if (vercelEnv === 'preview' && String(env?.PREVIEW_DATABASE_URL || '').trim()) {
-    return String(env.PREVIEW_DATABASE_URL).trim();
+  const prodConn = String(env?.DATABASE_URL || env?.POSTGRES_URL || '').trim();
+  if (vercelEnv === 'preview') {
+    const previewConn = String(env?.PREVIEW_DATABASE_URL || '').trim();
+    if (!previewConn) {
+      throw new Error('PREVIEW_DB_ISOLATION_REQUIRED');
+    }
+    const previewHost = normalizeDbEndpointHost(previewConn);
+    const prodHost = normalizeDbEndpointHost(prodConn);
+    if (!previewHost || previewHost.startsWith(KNOWN_PROD_DB_HOST_PREFIX) || (prodHost && previewHost === prodHost)) {
+      throw new Error('PREVIEW_DB_SHARES_PRODUCTION_ENDPOINT');
+    }
+    return previewConn;
   }
-  return String(env?.DATABASE_URL || env?.POSTGRES_URL || '').trim();
+  return prodConn;
+}
+
+export function resolveRuntimeAuthBaseUrl(env = process.env) {
+  const vercelEnv = String(env?.VERCEL_ENV || '').trim().toLowerCase();
+  const prodAuth = String(env?.NEON_AUTH_BASE_URL || env?.VITE_NEON_AUTH_URL || '').trim().replace(/\/+$/, '');
+  if (vercelEnv === 'preview') {
+    const previewAuth = String(env?.PREVIEW_NEON_AUTH_BASE_URL || '').trim().replace(/\/+$/, '');
+    if (!previewAuth) {
+      throw new Error('PREVIEW_AUTH_ISOLATION_REQUIRED');
+    }
+    if (prodAuth && previewAuth.toLowerCase() === prodAuth.toLowerCase()) {
+      throw new Error('PREVIEW_AUTH_SHARES_PRODUCTION_ENDPOINT');
+    }
+    return previewAuth;
+  }
+  return prodAuth;
 }
 
 let runtimeHandler;
@@ -310,9 +347,9 @@ export async function handleAuthRequest(req, res, pathname, runtimeOverrides = {
     try {
       const env = runtimeOverrides.env || process.env;
       const isRemote = env?.VERCEL === '1' || Boolean(env?.VERCEL);
-      const connection = resolveRuntimeConnectionString(env);
+      const connection = runtimeOverrides.store !== undefined ? '' : resolveRuntimeConnectionString(env);
       const origin = resolveAuthRuntimeOrigin(env);
-      const baseUrl = (env?.NEON_AUTH_BASE_URL || env?.VITE_NEON_AUTH_URL || '').trim();
+      const baseUrl = resolveRuntimeAuthBaseUrl(env);
       const localPresenceAuthority = isRemote
         ? null
         : (runtimeOverrides.localPresenceAuthority || getLocalPresenceAuthority(env));
